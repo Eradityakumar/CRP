@@ -66,6 +66,7 @@ export function ResearchHorizontalTrack({ cards }: { cards: ResearchTrackCard[] 
     <div>
       <section
         ref={triggerRef}
+        data-theme="dark"
         className="relative overflow-hidden border-y border-platinum/15 bg-sapphire-aurora py-20 text-ice"
       >
       <div className="bg-cyber-grid-dark pointer-events-none absolute inset-0 opacity-60" aria-hidden="true" />
@@ -120,7 +121,7 @@ export function ResearchHorizontalTrack({ cards }: { cards: ResearchTrackCard[] 
                 idx % 2 === 1 ? 'lg:mt-8' : ''
               }`}
             >
-              <div className="relative h-64 overflow-hidden border-b border-platinum/15">
+              <div data-cursor-view="View" className="relative h-64 overflow-hidden border-b border-platinum/15">
                 <img
                   src={card.image}
                   alt={card.title}

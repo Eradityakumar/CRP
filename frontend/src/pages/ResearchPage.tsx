@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowRight, ExternalLink, FileDown, Search } from 'lucide-react';
+import { ArrowRight, ExternalLink, FileDown, Layers, LayoutGrid, Search } from 'lucide-react';
 import { apiRequest, resolveMediaUrl } from '../services/api';
 import { ResearchPortfolioItem } from '../types';
 import { SeoHead } from '../components/SeoHead';
@@ -9,6 +9,7 @@ import { PageHeroBand } from '../components/PageHeroBand';
 import { CardSkeleton } from '../components/Skeletons';
 import { DemoBadge } from '../components/DemoBadge';
 import { MotionReveal } from '../components/MotionReveal';
+import { StackingCards } from '../components/StackingCards';
 
 const CATEGORY_TABS = [
   { value: 'ALL', label: 'All Outcomes' },
@@ -24,6 +25,7 @@ export function ResearchPage() {
   const [selectedType, setSelectedType] = useState('ALL');
   const [selectedYear, setSelectedYear] = useState('ALL');
   const [search, setSearch] = useState('');
+  const [viewMode, setViewMode] = useState<'stack' | 'matrix'>('stack');
 
   const { data: items = [], isLoading } = useQuery({
     queryKey: ['public-research-portfolio'],
@@ -133,8 +135,38 @@ export function ResearchPage() {
         }
       />
 
-      <section className="bg-ivory py-12">
+      <section data-theme="ivory" className="overflow-x-clip bg-ivory py-14">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-champagne-dark">
+              {filtered.length} Approved {filtered.length === 1 ? 'Outcome' : 'Outcomes'}
+            </p>
+            <div className="inline-flex rounded-full border border-sage-border bg-white p-1 shadow-sm" role="group" aria-label="Research view style">
+              <button
+                type="button"
+                aria-pressed={viewMode === 'stack'}
+                onClick={() => setViewMode('stack')}
+                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors ${
+                  viewMode === 'stack' ? 'bg-midnight text-ice' : 'text-sapphire hover:text-midnight'
+                }`}
+              >
+                <Layers className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Sticky Stack</span>
+              </button>
+              <button
+                type="button"
+                aria-pressed={viewMode === 'matrix'}
+                onClick={() => setViewMode('matrix')}
+                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors ${
+                  viewMode === 'matrix' ? 'bg-midnight text-ice' : 'text-sapphire hover:text-midnight'
+                }`}
+              >
+                <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Matrix View</span>
+              </button>
+            </div>
+          </div>
+
           {isLoading ? (
             <CardSkeleton count={4} />
           ) : filtered.length === 0 ? (
@@ -144,6 +176,21 @@ export function ResearchPage() {
                 Only client-approved public entries are listed here. Adjust your filters to explore other categories.
               </p>
             </div>
+          ) : viewMode === 'stack' ? (
+            <StackingCards
+              className="mx-auto max-w-4xl"
+              items={filtered.map((item, idx) => ({
+                id: `${item.recordType}-${item.id}`,
+                indexLabel: `0${idx + 1}`,
+                eyebrow: `${item.categoryLabel} · ${item.year}`,
+                title: item.title,
+                description: `${item.summary} (${item.contributors} · ${item.domainOrVenue})`,
+                highlight: item.isDemo ? `${item.statusBadge} · Sample` : item.statusBadge,
+                tone: (['ivory', 'champagne', 'bronze', 'espresso', 'mocha'] as const)[idx % 5],
+                to: `/research/${item.recordType}/${item.slug}`,
+                linkLabel: 'View Full Entry',
+              }))}
+            />
           ) : (
             <div className="crpf-swiss-grid overflow-hidden rounded-xl md:grid-cols-2 shadow-editorial">
               {filtered.map((item, idx) => (

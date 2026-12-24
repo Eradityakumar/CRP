@@ -30,7 +30,16 @@ import {
 } from '../types';
 import { SeoHead } from '../components/SeoHead';
 import { SectionHeader } from '../components/SectionHeader';
-import { ImageParallaxFrame, ImageReveal, MotionReveal, ScrollDepthBand } from '../components/MotionReveal';
+import {
+  ImageParallaxFrame,
+  ImageReveal,
+  KineticBackdropText,
+  KineticHeading,
+  MotionReveal,
+  ParallaxLayer,
+  ScrollDepthBand,
+} from '../components/MotionReveal';
+import { StackingCards } from '../components/StackingCards';
 import { DemoBadge } from '../components/DemoBadge';
 import { CardSkeleton } from '../components/Skeletons';
 import { CtaButton } from '../components/CtaButton';
@@ -114,14 +123,22 @@ export function HomePage() {
 
   const heroRef = useRef<HTMLElement>(null);
   const aboutRef = useRef<HTMLElement>(null);
+  const peopleRef = useRef<HTMLElement>(null);
+  const partnersRef = useRef<HTMLElement>(null);
   const prefersReduced = useReducedMotion();
   const { scrollYProgress } = useScroll({
     target: heroRef,
     offset: ['start start', 'end start'],
   });
-  const heroTextOpacity = useTransform(scrollYProgress, [0, 0.78], [1, 0.12]);
-  const heroTextScale = useTransform(scrollYProgress, [0, 0.85], [1, 0.88]);
-  const heroContainerScale = useTransform(scrollYProgress, [0, 1], [1, 0.965]);
+  const heroBgScale = useTransform(scrollYProgress, [0, 1], [1, 0.88]);
+  const heroBgOpacity = useTransform(scrollYProgress, [0, 0.92], [1, 0.55]);
+  const heroTextOpacity = useTransform(scrollYProgress, [0, 0.78], [1, 0.1]);
+  const heroTextScale = useTransform(scrollYProgress, [0, 0.85], [1, 0.92]);
+  const heroTextY = useTransform(scrollYProgress, [0, 1], [0, -76]);
+  const heroGeoRightY = useTransform(scrollYProgress, [0, 1], [0, -108]);
+  const heroGeoLeftY = useTransform(scrollYProgress, [0, 1], [0, -64]);
+  const heroGeoRotate = useTransform(scrollYProgress, [0, 1], [0, 18]);
+  const heroContainerScale = useTransform(scrollYProgress, [0, 1], [1, 0.96]);
 
   const { scrollYProgress: aboutProgress } = useScroll({
     target: aboutRef,
@@ -131,6 +148,26 @@ export function HomePage() {
     aboutProgress,
     [0, 0.14, 0.36, 0.72, 0.9, 1],
     ['#241C18', '#DECDB9', '#FAF6EF', '#FAF6EF', '#DECDB9', '#241C18']
+  );
+
+  const { scrollYProgress: peopleProgress } = useScroll({
+    target: peopleRef,
+    offset: ['start end', 'end start'],
+  });
+  const peopleBgColor = useTransform(
+    peopleProgress,
+    [0, 0.12, 0.35, 0.75, 0.9, 1],
+    ['#241C18', '#DECDB9', '#FAF6EF', '#FAF6EF', '#DECDB9', '#241C18']
+  );
+
+  const { scrollYProgress: partnersProgress } = useScroll({
+    target: partnersRef,
+    offset: ['start end', 'end start'],
+  });
+  const partnersBgColor = useTransform(
+    partnersProgress,
+    [0, 0.12, 0.32, 0.76, 0.92, 1],
+    ['#241C18', '#DECDB9', '#FAF6EF', '#FAF6EF', '#EFE3D2', '#241C18']
   );
 
   const settings = data?.settings || layoutSettings;
@@ -312,60 +349,53 @@ export function HomePage() {
       {/* ══════════ 01 / FULL-VIEWPORT CINEMATIC 3D HERO ══════════ */}
       <section
         ref={heroRef}
-        className="relative flex min-h-screen flex-col justify-center overflow-hidden bg-sapphire-aurora pt-28 pb-12 text-ice"
+        data-theme="dark"
+        className="relative flex min-h-screen flex-col justify-center overflow-hidden bg-sapphire-aurora pt-24 pb-10 text-ice sm:pt-28 sm:pb-12"
       >
-        <div className="crpf-grain-texture pointer-events-none absolute inset-0" aria-hidden="true" />
-        <div
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(197,165,114,0.16),transparent_62%),radial-gradient(ellipse_at_bottom_left,rgba(167,139,113,0.13),transparent_58%)]"
+        <motion.div
+          style={prefersReduced ? undefined : { scale: heroBgScale, opacity: heroBgOpacity }}
+          className="pointer-events-none absolute inset-0 origin-center"
           aria-hidden="true"
-        />
-        <div className="bg-cyber-grid-dark crpf-blueprint-drift pointer-events-none absolute inset-0 opacity-75" aria-hidden="true" />
-
-        {/* Interactive Three.js 3D Particle Network & Geometric Lattice (Lazy Loaded) */}
-        <Suspense
-          fallback={
-            <div
-              className="pointer-events-none absolute right-[12%] top-[24%] h-72 w-72 rounded-full bg-electric/20 blur-[110px]"
-              aria-hidden="true"
-            />
-          }
         >
-          <HeroScene3D />
-        </Suspense>
+          <div className="crpf-grain-texture absolute inset-0" />
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(197,165,114,0.16),transparent_62%),radial-gradient(ellipse_at_bottom_left,rgba(167,139,113,0.13),transparent_58%)]" />
+          <div className="bg-cyber-grid-dark crpf-blueprint-drift absolute inset-0 opacity-75" />
+        </motion.div>
 
-        {/* Floating Geometric Innovation Elements */}
-        <div
-          className="crpf-float-slow pointer-events-none absolute right-[8%] top-[18%] hidden h-28 w-28 rounded-3xl border border-electric/45 bg-sapphire/40 shadow-electric-glow backdrop-blur-md lg:block"
+        {/* Floating Geometric Innovation Elements (outer corners on wide desktop, hidden when stacked) */}
+        <motion.div
+          style={prefersReduced ? undefined : { y: heroGeoRightY, rotate: heroGeoRotate }}
+          className="crpf-float-slow pointer-events-none absolute right-[4%] top-[16%] hidden h-24 w-24 rounded-3xl border border-electric/45 bg-sapphire/40 shadow-electric-glow backdrop-blur-md xl:block"
           aria-hidden="true"
         />
-        <div
-          className="crpf-float-slow pointer-events-none absolute left-[6%] top-[24%] hidden h-20 w-20 rounded-2xl border border-prism/45 bg-prism/10 backdrop-blur-md lg:block"
+        <motion.div
+          style={prefersReduced ? undefined : { y: heroGeoLeftY, rotate: heroGeoRotate }}
+          className="crpf-float-slow pointer-events-none absolute left-[4%] top-[24%] hidden h-16 w-16 rounded-2xl border border-prism/45 bg-prism/10 backdrop-blur-md xl:block"
           aria-hidden="true"
         />
-        <div
-          className="crpf-ambient-glow pointer-events-none absolute -left-24 bottom-12 h-80 w-80 rounded-full bg-electric/20 blur-[130px]"
-          aria-hidden="true"
-        />
-        <div
-          className="crpf-ambient-glow pointer-events-none absolute -right-20 top-16 h-80 w-80 rounded-full bg-prism/20 blur-[130px]"
-          aria-hidden="true"
-        />
+        <ParallaxLayer speed={-0.15} blurOnExit className="pointer-events-none absolute -left-24 bottom-12">
+          <div className="crpf-ambient-glow h-72 w-72 rounded-full bg-electric/15 blur-[130px]" aria-hidden="true" />
+        </ParallaxLayer>
+        <ParallaxLayer speed={0.22} blurOnExit className="pointer-events-none absolute -right-20 top-16">
+          <div className="crpf-ambient-glow h-72 w-72 rounded-full bg-prism/15 blur-[130px]" aria-hidden="true" />
+        </ParallaxLayer>
 
+        {/* Two Dedicated Non-Overlapping Zones: Stacked on <1024px (Mobile/Tablet), Split 7+5 on >=1024px Desktop */}
         <motion.div
           style={prefersReduced ? undefined : { scale: heroContainerScale }}
-          className="relative mx-auto grid w-full max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:px-8"
+          className="relative z-10 mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:gap-10 lg:px-8"
         >
-          {/* Asymmetric Left Display Stage (Unobstructed 3D Sculpture on Right) */}
+          {/* Text & CTA Column (strictly separate from 3D sculpture on all viewports) */}
           <motion.div
-            style={prefersReduced ? undefined : { opacity: heroTextOpacity, scale: heroTextScale }}
-            className="lg:col-span-8"
+            style={prefersReduced ? undefined : { opacity: heroTextOpacity, scale: heroTextScale, y: heroTextY }}
+            className="relative z-20 min-w-0 w-full rounded-3xl bg-[#241C18]/40 p-1 sm:p-0 lg:col-span-7 lg:bg-transparent"
           >
             <motion.div
               {...heroEnter(0)}
-              className="inline-flex items-center gap-2.5 rounded-full border border-electric/45 bg-sapphire-card/75 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-platinum shadow-electric-glow backdrop-blur-xl"
+              className="inline-flex max-w-full items-center gap-2 rounded-full border border-electric/45 bg-sapphire-card/85 px-3.5 py-1.5 text-[10px] font-bold uppercase leading-snug tracking-[0.14em] text-platinum shadow-electric-glow backdrop-blur-xl sm:px-4 sm:text-[11px] sm:tracking-[0.18em]"
             >
-              <Building2 className="h-3.5 w-3.5 text-electric-glow" aria-hidden="true" />
-              <span>
+              <Building2 className="h-3.5 w-3.5 shrink-0 text-electric-glow" aria-hidden="true" />
+              <span className="whitespace-normal break-words">
                 {settings?.heroAffiliationBadge ||
                   'Section 8 Company · Cambridge Institute of Technology'}
               </span>
@@ -375,11 +405,11 @@ export function HomePage() {
               initial={prefersReduced ? false : { scaleX: 0 }}
               animate={{ scaleX: 1 }}
               transition={{ duration: 0.8, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
-              className="mt-6 h-px w-24 origin-left bg-gradient-to-r from-gold via-champagne to-transparent"
+              className="mt-5 h-px w-20 origin-left bg-gradient-to-r from-gold via-champagne to-transparent sm:mt-6 sm:w-24"
               aria-hidden="true"
             />
 
-            <h1 className="mt-7 font-display text-5xl font-semibold leading-[1.02] tracking-tight text-ice sm:text-6xl lg:text-[76px]">
+            <h1 className="mt-5 font-display text-[clamp(1.95rem,7vw,4.75rem)] font-semibold leading-[1.04] tracking-tight text-ice sm:mt-7">
               {[
                 { word: 'Where', cls: '' },
                 { word: 'Research', cls: 'crpf-text-electric-shimmer italic font-semibold' },
@@ -390,7 +420,7 @@ export function HomePage() {
                   cls: 'text-platinum italic underline decoration-electric decoration-1 underline-offset-8',
                 },
               ].map((token, idx) => (
-                <span key={token.word} className="mr-[0.26em] inline-block overflow-hidden align-bottom pb-1 last:mr-0">
+                <span key={token.word} className="mr-[0.24em] inline-block overflow-hidden align-bottom pb-1 last:mr-0">
                   <motion.span
                     initial={prefersReduced ? false : { y: '115%', opacity: 0 }}
                     animate={{ y: '0%', opacity: 1 }}
@@ -407,7 +437,7 @@ export function HomePage() {
               ))}
             </h1>
 
-            <div className="mt-7 max-w-2xl space-y-1 text-base leading-relaxed text-platinum/90 sm:text-lg">
+            <div className="mt-5 max-w-2xl space-y-1 text-[clamp(0.95rem,1.4vw,1.125rem)] leading-relaxed text-platinum/95 sm:mt-7">
               {(
                 settings?.heroSubheadline ||
                 'Cambrian Research Park Foundation drives innovation, commercialises intellectual property, nurtures startups, and bridges academia with industry — fuelling the next generation of solutions.'
@@ -433,22 +463,36 @@ export function HomePage() {
             </div>
 
             {settings?.heroVerificationNote && (
-              <motion.p {...heroEnter(0.2)} className="mt-3 text-xs text-platinum/65">
+              <motion.p {...heroEnter(0.2)} className="mt-3 text-xs leading-relaxed text-platinum/75">
                 * {settings.heroVerificationNote}
               </motion.p>
             )}
 
-            <motion.div {...heroEnter(0.26)} className="mt-9 flex flex-wrap items-center gap-4">
-              <CtaButton to="/research" variant="electric" className="min-h-[52px] px-7 py-3.5 text-sm font-bold">
+            <motion.div {...heroEnter(0.26)} className="mt-7 flex flex-wrap items-center gap-3.5 sm:mt-9 sm:gap-4">
+              <CtaButton to="/research" variant="electric" className="min-h-[48px] px-6 py-3 text-xs font-bold sm:min-h-[52px] sm:px-7 sm:py-3.5 sm:text-sm">
                 <span>Explore Our Research</span>
                 <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true" />
               </CtaButton>
-              <CtaButton to="/partnerships" variant="glass" className="min-h-[52px] px-7 py-3.5 text-sm font-semibold">
+              <CtaButton to="/partnerships" variant="glass" className="min-h-[48px] px-6 py-3 text-xs font-semibold sm:min-h-[52px] sm:px-7 sm:py-3.5 sm:text-sm">
                 <span>Partner With Us</span>
                 <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
               </CtaButton>
             </motion.div>
           </motion.div>
+
+          {/* Dedicated Relative 3D Sculpture Slot (stacked BELOW content on Mobile/Tablet, side-by-side right column on Desktop >=1024px) */}
+          <div className="relative z-10 mx-auto h-[250px] w-full min-w-0 max-w-[440px] md:h-[340px] md:max-w-[540px] lg:col-span-5 lg:h-[480px] lg:max-w-none xl:h-[540px]">
+            <Suspense
+              fallback={
+                <div
+                  className="pointer-events-none mx-auto h-56 w-56 rounded-full bg-electric/20 blur-[90px]"
+                  aria-hidden="true"
+                />
+              }
+            >
+              <HeroScene3D />
+            </Suspense>
+          </div>
         </motion.div>
 
         {/* Subtle Architectural Institutional Ribbon */}
@@ -491,10 +535,17 @@ export function HomePage() {
       {/* ══════════ 03 / ABOUT CRPF — STICKY EDITORIAL STORYTELLING (SCROLL-LINKED LIGHT TRANSITION) ══════════ */}
       <motion.section
         ref={aboutRef}
+        data-theme="ivory"
         style={prefersReduced ? undefined : { backgroundColor: aboutBgColor }}
-        className="relative overflow-hidden bg-ice py-24 text-midnight"
+        className="relative overflow-x-clip bg-ice py-24 text-midnight"
       >
         <div className="bg-cyber-grid-light pointer-events-none absolute inset-0 opacity-75" aria-hidden="true" />
+        <div className="pointer-events-none absolute inset-x-0 top-12 opacity-60" aria-hidden="true">
+          <KineticBackdropText
+            text="TRANSLATIONAL · RESEARCH · VENTURES · EXCELLENCE"
+            className="text-[76px] tracking-[0.14em] text-[#604536]/10 sm:text-[128px]"
+          />
+        </div>
 
         <ScrollDepthBand className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <SectionHeader
@@ -515,7 +566,7 @@ export function HomePage() {
             {/* Sticky Masked Campus Atrium Storytelling Visual */}
             <div className="lg:sticky lg:top-28 lg:col-span-6">
               <ImageReveal>
-                <div className="crpf-iridescent-card group relative overflow-hidden rounded-3xl border border-ice-border bg-white p-2 shadow-editorial-lg">
+                <div data-cursor-view="View" className="crpf-iridescent-card group relative overflow-hidden rounded-3xl border border-ice-border bg-white p-2 shadow-editorial-lg">
                   <ImageParallaxFrame className="rounded-2xl">
                     <img
                       src="/images/about-campus-atrium.webp"
@@ -630,7 +681,12 @@ export function HomePage() {
       <ImpactStatisticsBand stats={stats} portfolioCounts={portfolioCounts} />
 
       {/* ══════════ 06 / PEOPLE & EXPERTISE (MONOCHROME TO COLOR) ══════════ */}
-      <section className="bg-ice py-24 text-midnight">
+      <motion.section
+        ref={peopleRef}
+        data-theme="ivory"
+        style={prefersReduced ? undefined : { backgroundColor: peopleBgColor }}
+        className="bg-ice py-24 text-midnight"
+      >
         <ScrollDepthBand className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <SectionHeader
             indexCode="06"
@@ -689,7 +745,7 @@ export function HomePage() {
                     data-cursor="Profile"
                     className="group h-full overflow-hidden"
                   >
-                    <div className="relative h-56 overflow-hidden bg-sapphire-deep">
+                    <div data-cursor-view="View" className="relative h-56 overflow-hidden bg-sapphire-deep">
                       {person.photo?.url ? (
                         <img
                           src={resolveMediaUrl(person.photo.url) || ''}
@@ -765,10 +821,10 @@ export function HomePage() {
             })}
           </div>
         </ScrollDepthBand>
-      </section>
+      </motion.section>
 
       {/* ══════════ 07 / TRAINING PROGRAMMES — ASYMMETRIC BENTO GRID ══════════ */}
-      <section className="relative overflow-hidden border-y border-platinum/15 bg-midnight py-24 text-ice">
+      <section data-theme="dark" className="relative overflow-hidden border-y border-platinum/15 bg-midnight py-24 text-ice">
         <div className="crpf-grain-texture pointer-events-none absolute inset-0" aria-hidden="true" />
         <div className="bg-cyber-grid-dark pointer-events-none absolute inset-0 opacity-65" aria-hidden="true" />
 
@@ -916,12 +972,18 @@ export function HomePage() {
         </ScrollDepthBand>
       </section>
 
-      {/* ══════════ 08 / STARTUP INCUBATION FEATURE ══════════ */}
-      <section className="relative overflow-hidden bg-sapphire-aurora py-20 text-ice">
+      {/* ══════════ 08 / STARTUP INCUBATION FEATURE — STICKY STACKING STUDIO ══════════ */}
+      <section data-theme="dark" className="relative overflow-x-clip bg-sapphire-aurora py-24 text-ice">
         <div className="crpf-grain-texture pointer-events-none absolute inset-0" aria-hidden="true" />
         <div className="bg-cyber-grid-dark pointer-events-none absolute inset-0 opacity-65" aria-hidden="true" />
-        <ScrollDepthBand className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
-          <div className="lg:col-span-6">
+        <div className="pointer-events-none absolute inset-x-0 top-10 opacity-45" aria-hidden="true">
+          <KineticBackdropText
+            text="VENTURE · INCUBATION · PROTOTYPING · CAPITAL"
+            className="text-[72px] tracking-[0.14em] text-[#DECDB9]/10 sm:text-[120px]"
+          />
+        </div>
+        <div className="relative mx-auto grid max-w-7xl items-start gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
+          <div className="lg:sticky lg:top-28 lg:col-span-6">
             <SectionHeader
               theme="dark"
               indexCode="08"
@@ -929,56 +991,102 @@ export function HomePage() {
               title="From Prototype to Funded Deep-Tech Venture"
               subtitle="Dedicated pre-incubation workspaces, CIT laboratory access, faculty mentorship, and patent strategy."
             />
-            <div className="mt-8 grid gap-3 sm:grid-cols-2">
-              {[
-                'Pre-Incubation Clinics',
-                'Faculty & IAB Mentorship',
-                'Seed & Grant Readiness',
-                'CIT Laboratory Access',
-                'Business & Legal Guidance',
-                'Patent & IP Support',
-              ].map((item, idx) => (
-                <div
-                  key={item}
-                  className="group flex items-center gap-2.5 rounded-xl border border-platinum/15 bg-midnight/60 px-4 py-3 text-xs font-semibold text-ice backdrop-blur-md transition-all hover:-translate-y-0.5 hover:border-electric/65 hover:shadow-electric-glow"
+            <KineticHeading as="h3" className="mt-4 font-display text-lg italic text-champagne">
+              Six coordinated translational support rails →
+            </KineticHeading>
+            <div className="mt-7">
+              <ImageReveal>
+                <SpotlightCard
+                  tilt
+                  variant="glass-dark"
+                  data-cursor-view="View"
+                  className="group overflow-hidden border-electric/35"
                 >
-                  <CheckCircle2
-                    className={`h-4 w-4 shrink-0 ${idx % 2 === 0 ? 'text-electric-glow' : 'text-prism-glow'}`}
-                    aria-hidden="true"
+                  <img
+                    src="/images/incubation-hub.webp"
+                    srcSet="/images/incubation-hub-720w.webp 720w, /images/incubation-hub.webp 1248w"
+                    sizes="(max-width: 1024px) 100vw, 48vw"
+                    alt="Founders and engineers collaborating at the CRPF hardware and deep-tech incubation hub"
+                    width={1248}
+                    height={832}
+                    loading="lazy"
+                    className="aspect-[16/10] w-full object-cover transition-transform duration-700 group-hover:scale-105"
                   />
-                  <span>{item}</span>
-                </div>
-              ))}
+                </SpotlightCard>
+              </ImageReveal>
             </div>
-            <div className="mt-8">
+            <div className="mt-7">
               <CtaButton to="/incubation" variant="electric" className="px-6 py-3 text-sm font-bold">
                 <span>Apply for Startup Incubation</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true" />
               </CtaButton>
             </div>
           </div>
 
           <div className="lg:col-span-6">
-            <ImageReveal>
-              <SpotlightCard tilt variant="glass-dark" className="group overflow-hidden border-electric/35">
-                <img
-                  src="/images/incubation-hub.webp"
-                  srcSet="/images/incubation-hub-720w.webp 720w, /images/incubation-hub.webp 1248w"
-                  sizes="(max-width: 1024px) 100vw, 48vw"
-                  alt="Founders and engineers collaborating at the CRPF hardware and deep-tech incubation hub"
-                  width={1248}
-                  height={832}
-                  loading="lazy"
-                  className="aspect-[16/10] w-full object-cover transition-transform duration-700 group-hover:scale-105"
-                />
-              </SpotlightCard>
-            </ImageReveal>
+            <StackingCards
+              items={[
+                {
+                  id: 'pre-incubation',
+                  indexLabel: '01',
+                  eyebrow: 'Validation & Cohorts',
+                  title: 'Pre-Incubation Clinics',
+                  description:
+                    'Structured problem validation, customer discovery sprints, and TRL readiness benchmarking for academic founders.',
+                  highlight: 'Stage 01',
+                  tone: 'espresso',
+                  to: '/incubation',
+                  linkLabel: 'View Cohort Support',
+                },
+                {
+                  id: 'mentorship',
+                  indexLabel: '02',
+                  eyebrow: 'Advisory Council',
+                  title: 'Faculty & IAB Mentorship',
+                  description:
+                    'Direct domain pairing with CIT principal investigators and senior Industry Advisory Board executives.',
+                  highlight: 'Stage 02',
+                  tone: 'mocha',
+                  to: '/people',
+                  linkLabel: 'Meet Our Mentors',
+                },
+                {
+                  id: 'lab-access',
+                  indexLabel: '03',
+                  eyebrow: 'Infrastructure',
+                  title: 'CIT Laboratory & Prototyping Access',
+                  description:
+                    'Instrumentation benches, clean hardware fabrication, embedded IoT rigs, and GPU cluster scheduling.',
+                  highlight: 'Stage 03',
+                  tone: 'bronze',
+                  to: '/verticals',
+                  linkLabel: 'Explore Facilities',
+                },
+                {
+                  id: 'ip-strategy',
+                  indexLabel: '04',
+                  eyebrow: 'Protection & Licensing',
+                  title: 'Patent, IP & Grant Readiness',
+                  description:
+                    'Prior-art freedom-to-operate reviews, provisional filing clinics, corporate venture introductions, and seed readiness.',
+                  highlight: 'Stage 04',
+                  tone: 'champagne',
+                  to: '/incubation#apply',
+                  linkLabel: 'Apply With Pitch Deck',
+                },
+              ]}
+            />
           </div>
-        </ScrollDepthBand>
+        </div>
       </section>
 
       {/* ══════════ 09 / INDUSTRY PARTNERS MARQUEE & NEWS FEED (LIGHT PEARL) ══════════ */}
-      <section className="bg-ice py-24 text-midnight">
+      <motion.section
+        ref={partnersRef}
+        data-theme="ivory"
+        style={prefersReduced ? undefined : { backgroundColor: partnersBgColor }}
+        className="bg-ice py-24 text-midnight"
+      >
         <ScrollDepthBand className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           {/* Partner Logo Marquee with WCAG 2.2.2 Pause/Play Control */}
           <div className="border-b border-ice-border pb-16">
@@ -1149,7 +1257,7 @@ export function HomePage() {
             </div>
           </div>
         </ScrollDepthBand>
-      </section>
+      </motion.section>
     </>
   );
 }

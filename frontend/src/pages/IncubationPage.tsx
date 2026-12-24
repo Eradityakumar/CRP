@@ -119,7 +119,7 @@ export function IncubationPage() {
         rightSlot={
           <ImageReveal delay={0.1}>
             <SpotlightCard variant="glass-dark" className="group overflow-hidden border-electric/35">
-              <div className="overflow-hidden">
+              <div data-cursor-view="View" className="overflow-hidden">
                 <img
                   src="/images/incubation-hub.webp"
                   alt="Startup founders prototyping IoT and robotics hardware inside CRPF incubation studio"
@@ -134,7 +134,7 @@ export function IncubationPage() {
       />
 
       {/* Six Support Pillars Swiss Matrix */}
-      <section className="crpf-view-reveal bg-ivory py-16">
+      <section data-theme="ivory" className="crpf-view-reveal bg-ivory py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <SectionHeader
             indexCode="01"

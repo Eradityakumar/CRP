@@ -357,6 +357,12 @@
   box-shadow: 0 16px 44px rgba(36, 28, 24, 0.28), 0 0 24px rgba(197, 165, 114, 0.18);
 }
 
+.crpf-floating-nav[data-nav-theme='ivory'] {
+  background: linear-gradient(135deg, rgba(255, 253, 248, 0.95) 0%, rgba(239, 228, 214, 0.92) 100%);
+  border-color: rgba(167, 139, 113, 0.65);
+  box-shadow: 0 16px 40px -12px rgba(36, 28, 24, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
 .crpf-nav-item {
   position: relative;
   border-radius: 9999px;
@@ -763,6 +769,14 @@
     max-height: 92vh;
     margin: auto;
   }
+
+  dialog.crpf-dialog.crpf-dialog-fullscreen {
+    width: 100vw;
+    max-width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
+    margin: 0;
+  }
 }
 
 dialog.crpf-dialog::backdrop {
@@ -771,11 +785,16 @@ dialog.crpf-dialog::backdrop {
 }
 
 @media (hover: none), (pointer: coarse) {
-  .crpf-spotlight-glow {
-    display: none;
+  .crpf-spotlight-glow,
+  .crpf-cta-specular {
+    display: none !important;
   }
-  .crpf-spotlight-card:hover::before {
-    animation: none;
+  .crpf-spotlight-card:hover::before,
+  .crpf-cta-btn:hover::before {
+    animation: none !important;
+  }
+  .crpf-cta-btn {
+    translate: none !important;
   }
 }
 

@@ -36,7 +36,7 @@ export function Footer({ settings }: { settings?: WebsiteSettings }) {
             <span className="inline-flex items-center gap-2 rounded-full border border-electric/40 bg-sapphire/60 px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.2em] text-electric-glow">
               Cambrian Research Park Foundation
             </span>
-            <h2 className="mt-5 font-display text-4xl font-bold leading-[1.03] tracking-tight text-ice sm:text-6xl lg:text-[68px]">
+            <h2 className="mt-5 font-display text-[clamp(2rem,5.2vw,4.25rem)] font-bold leading-[1.03] tracking-tight text-ice">
               {[
                 { text: 'Architecting', cls: '' },
                 { text: 'Future', cls: '' },

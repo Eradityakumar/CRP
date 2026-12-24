@@ -1,5 +1,8 @@
-import React from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import React, { useLayoutEffect, useRef } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+gsap.registerPlugin(ScrollTrigger);
 
 interface SectionHeaderProps {
   indexCode?: string;
@@ -24,7 +27,66 @@ export function SectionHeader({
 }: SectionHeaderProps) {
   const centered = align === 'center' && layout !== 'split';
   const dark = theme === 'dark';
-  const prefersReduced = useReducedMotion();
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const el = rootRef.current;
+    if (
+      !el ||
+      typeof window === 'undefined' ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return;
+    }
+
+    const words = el.querySelectorAll<HTMLElement>('[data-hdr-word]');
+    const meta = el.querySelectorAll<HTMLElement>('[data-hdr-meta]');
+    const rule = el.querySelectorAll<HTMLElement>('[data-hdr-rule]');
+
+    const ctx = gsap.context(() => {
+      const rect = el.getBoundingClientRect();
+      const initiallyVisible = rect.top < window.innerHeight * 0.88;
+
+      if (initiallyVisible) {
+        gsap.fromTo(
+          words,
+          { yPercent: 85, opacity: 0 },
+          { yPercent: 0, opacity: 1, stagger: 0.04, duration: 0.5, ease: 'power3.out', clearProps: 'transform,opacity' }
+        );
+        return;
+      }
+
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: el,
+          start: 'top 98%',
+          end: 'top 72%',
+          scrub: 0.3,
+          invalidateOnRefresh: true,
+        },
+      });
+
+      if (meta.length) {
+        tl.fromTo(meta, { y: 24, opacity: 0.15 }, { y: 0, opacity: 1, stagger: 0.08, ease: 'power2.out' }, 0);
+      }
+      if (words.length) {
+        tl.fromTo(words, { yPercent: 95, opacity: 0.1 }, { yPercent: 0, opacity: 1, stagger: 0.045, ease: 'power3.out' }, 0.05);
+      }
+      if (rule.length) {
+        tl.fromTo(rule, { scaleX: 0 }, { scaleX: 1, ease: 'power2.out' }, 0.12);
+      }
+    }, el);
+
+    return () => ctx.revert();
+  }, [title]);
+
+  const maskedTitle = title.split(' ').map((word, idx) => (
+    <span key={`${word}-${idx}`} className="mr-[0.26em] inline-block overflow-hidden align-bottom pb-0.5 last:mr-0">
+      <span data-hdr-word className="inline-block will-change-transform">
+        {word}
+      </span>
+    </span>
+  ));
 
   const headerInner =
     layout === 'split' ? (
@@ -34,7 +96,7 @@ export function SectionHeader({
         }`}
       >
         <div className="lg:col-span-7">
-          <div className="flex items-center gap-2.5 font-display text-[11px] font-bold uppercase tracking-[0.2em]">
+          <div data-hdr-meta className="flex items-center gap-2.5 font-display text-[11px] font-bold uppercase tracking-[0.2em]">
             {indexCode && (
               <>
                 <span className={dark ? 'text-electric-glow' : 'text-electric-dark'}>{indexCode}</span>
@@ -44,14 +106,14 @@ export function SectionHeader({
             <span className={dark ? 'text-platinum' : 'text-sapphire'}>{eyebrow}</span>
           </div>
           <h2
-            className={`mt-3 font-display text-3xl font-bold tracking-tight sm:text-[42px] sm:leading-[1.08] ${
+            className={`mt-3 font-display text-[clamp(1.65rem,3.6vw,2.625rem)] font-bold leading-[1.08] tracking-tight ${
               dark ? 'text-ice' : 'text-midnight'
             }`}
           >
-            {title}
+            {maskedTitle}
           </h2>
         </div>
-        <div className="flex flex-col items-start gap-4 lg:col-span-5 lg:items-end lg:text-right">
+        <div data-hdr-meta className="flex flex-col items-start gap-4 lg:col-span-5 lg:items-end lg:text-right">
           {subtitle && (
             <p className={`text-sm leading-relaxed sm:text-base ${dark ? 'text-platinum/85' : 'text-ink-muted'}`}>
               {subtitle}
@@ -63,6 +125,7 @@ export function SectionHeader({
     ) : (
       <div className={centered ? 'mx-auto max-w-2xl text-center' : 'max-w-2xl'}>
         <div
+          data-hdr-meta
           className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1 font-display text-[11px] font-bold uppercase tracking-[0.18em] backdrop-blur-sm ${
             dark
               ? 'border-electric/45 bg-electric/15 text-electric-glow'
@@ -73,37 +136,27 @@ export function SectionHeader({
           <span>{eyebrow}</span>
         </div>
         <h2
-          className={`mt-3 font-display text-3xl font-bold tracking-tight sm:text-[42px] sm:leading-[1.1] ${
+          className={`mt-3 font-display text-[clamp(1.65rem,3.6vw,2.625rem)] font-bold leading-[1.1] tracking-tight ${
             dark ? 'text-ice' : 'text-midnight'
           }`}
         >
-          {title}
+          {maskedTitle}
         </h2>
         <div
-          className={`mt-4 h-[2px] w-16 rounded-full bg-gradient-to-r from-electric to-platinum ${
+          data-hdr-rule
+          className={`mt-4 h-[2px] w-16 origin-left rounded-full bg-gradient-to-r from-electric to-platinum ${
             centered ? 'mx-auto' : ''
           }`}
           aria-hidden="true"
         />
         {subtitle && (
-          <p className={`mt-4 text-base leading-relaxed ${dark ? 'text-platinum/85' : 'text-ink-muted'}`}>
+          <p data-hdr-meta className={`mt-4 text-base leading-relaxed ${dark ? 'text-platinum/85' : 'text-ink-muted'}`}>
             {subtitle}
           </p>
         )}
-        {actionSlot && <div className="mt-5">{actionSlot}</div>}
+        {actionSlot && <div data-hdr-meta className="mt-5">{actionSlot}</div>}
       </div>
     );
 
-  if (prefersReduced) return headerInner;
-
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 14 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.2 }}
-      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-    >
-      {headerInner}
-    </motion.div>
-  );
+  return <div ref={rootRef}>{headerInner}</div>;
 }

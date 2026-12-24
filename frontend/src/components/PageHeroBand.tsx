@@ -1,5 +1,5 @@
-import React from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import React, { useRef } from 'react';
+import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 
 interface PageHeroBandProps {
   indexCode: string;
@@ -28,9 +28,18 @@ export function PageHeroBand({
 }: PageHeroBandProps) {
   const prefersReduced = useReducedMotion();
   const dark = theme === 'dark';
+  const sectionRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start start', 'end start'],
+  });
+  const heroOpacity = useTransform(scrollYProgress, [0, 0.9], [1, 0.58]);
+  const heroY = useTransform(scrollYProgress, [0, 1], [0, 22]);
 
   return (
     <section
+      ref={sectionRef}
+      data-theme={dark ? 'dark' : 'ivory'}
       className={`relative overflow-hidden border-b pt-28 pb-16 ${
         dark
           ? 'border-platinum/15 bg-sapphire-aurora text-ice'
@@ -49,7 +58,10 @@ export function PageHeroBand({
         aria-hidden="true"
       />
 
-      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <motion.div
+        style={prefersReduced ? undefined : { opacity: heroOpacity, y: heroY }}
+        className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8"
+      >
         {/* Top Metadata & Breadcrumb Bar */}
         <div
           className={`mb-8 flex flex-wrap items-center justify-between gap-3 border-b pb-4 text-[11px] font-bold uppercase tracking-[0.2em] ${
@@ -72,7 +84,7 @@ export function PageHeroBand({
             className={rightSlot ? 'lg:col-span-7' : 'lg:col-span-10'}
           >
             <h1
-              className={`font-display text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl lg:text-[56px] ${
+              className={`font-display text-[clamp(1.9rem,4.5vw,3.5rem)] font-bold leading-[1.05] tracking-tight ${
                 dark ? 'text-ice' : 'text-midnight'
               }`}
             >
@@ -106,7 +118,7 @@ export function PageHeroBand({
             {bottomSlot}
           </div>
         )}
-      </div>
+      </motion.div>
     </section>
   );
 }

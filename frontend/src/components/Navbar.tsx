@@ -7,14 +7,45 @@ import { apiRequest } from '../services/api';
 import { InnovationVertical, WebsiteSettings } from '../types';
 import { CtaButton } from './CtaButton';
 
+const VERTICAL_PREVIEWS = [
+  { image: '/images/hero-research-lab.webp', badge: 'Applied R&D' },
+  { image: '/images/incubation-hub.webp', badge: 'Venture Studio' },
+  { image: '/images/training-workshop.webp', badge: 'Executive Labs' },
+  { image: '/images/about-campus-atrium.webp', badge: 'Industry Labs' },
+  { image: '/images/hero-research-lab.webp', badge: 'IP Transfer' },
+  { image: '/images/about-campus-atrium.webp', badge: 'Community CSR' },
+];
+
+const RESEARCH_MENU_ITEMS = [
+  {
+    to: '/research',
+    idx: '01',
+    label: 'Research Portfolio & Outcomes',
+    hint: 'Patents, publications & deployed solutions',
+    image: '/images/hero-research-lab.webp',
+    caption: 'Approved Patent & Translational Showcase',
+  },
+  {
+    to: '/incubation',
+    idx: '02',
+    label: 'Startup Incubation Cell',
+    hint: 'Venture intake, lab access & IP mentorship',
+    image: '/images/incubation-hub.webp',
+    caption: 'CIT Prototyping & Founder Cohort Hub',
+  },
+];
+
 export function Navbar({ settings }: { settings?: WebsiteSettings }) {
   const location = useLocation();
   const drawerRef = useRef<HTMLDialogElement>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
   const [hoverOpened, setHoverOpened] = useState<string | null>(null);
+  const [previewVerticalIdx, setPreviewVerticalIdx] = useState(0);
+  const [previewResearchIdx, setPreviewResearchIdx] = useState(0);
   const [scrolled, setScrolled] = useState(false);
   const [compactNav, setCompactNav] = useState(false);
+  const [navTheme, setNavTheme] = useState<'dark' | 'ivory'>('dark');
   const prefersReduced = useReducedMotion();
 
   const { data: verticals = [] } = useQuery({
@@ -34,11 +65,22 @@ export function Navbar({ settings }: { settings?: WebsiteSettings }) {
         setCompactNav(false);
       }
       lastY = y;
+
+      // Sync navbar frost slightly with active section background under header
+      const themed = document.querySelectorAll<HTMLElement>('[data-theme]');
+      let detected: 'dark' | 'ivory' = 'dark';
+      themed.forEach((sec) => {
+        const rect = sec.getBoundingClientRect();
+        if (rect.top <= 72 && rect.bottom >= 40) {
+          detected = sec.dataset.theme === 'ivory' ? 'ivory' : 'dark';
+        }
+      });
+      setNavTheme(detected);
     };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+  }, [location.pathname]);
 
   useEffect(() => {
     setOpenDropdown(null);
@@ -80,10 +122,11 @@ export function Navbar({ settings }: { settings?: WebsiteSettings }) {
   return (
     <>
     <header className="pointer-events-none fixed left-0 right-0 top-3 z-[70] px-3 sm:px-6 lg:px-8">
-      {/* Floating Glass Pill Header (compacts vertically on downward scroll, expands cleanly scrolling up) */}
+      {/* Floating Glass Pill Header (compacts vertically on downward scroll, syncs with section theme) */}
       <div
         data-scrolled={scrolled}
         data-compact={compactNav}
+        data-nav-theme={navTheme}
         className={`crpf-floating-nav pointer-events-auto mx-auto flex max-w-[1380px] items-center justify-between gap-3 rounded-2xl transition-all duration-300 ${
           compactNav
             ? 'px-3.5 py-1.5 shadow-[0_14px_34px_-12px_rgba(36,28,24,0.28)] sm:px-5'
@@ -102,7 +145,7 @@ export function Navbar({ settings }: { settings?: WebsiteSettings }) {
             <span>CR</span>
             <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-gold" aria-hidden="true" />
           </div>
-          <div className="min-w-0 max-w-[215px] leading-tight sm:max-w-[240px] xl:max-w-[185px] 2xl:max-w-none">
+          <div className="min-w-0 flex-1 leading-tight sm:max-w-[240px] xl:flex-none xl:max-w-[195px] min-[1360px]:max-w-none">
             <span className="block truncate font-display text-[15px] font-bold tracking-tight text-midnight sm:text-[16px]">
               {settings?.siteName || 'Cambrian Research Park Foundation'}
             </span>
@@ -181,12 +224,12 @@ export function Navbar({ settings }: { settings?: WebsiteSettings }) {
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: 6, scale: 0.97 }}
                   transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-                  className="absolute left-0 top-full w-[440px] pt-3"
+                  className="absolute left-0 top-full w-[640px] pt-3"
                 >
-                  <div className="overflow-hidden rounded-2xl border border-gold/35 bg-ice/95 p-3 shadow-editorial-lg backdrop-blur-2xl">
+                  <div className="overflow-hidden rounded-2xl border border-gold/35 bg-ice/95 p-3.5 shadow-editorial-lg backdrop-blur-2xl">
                     <div className="flex items-center justify-between border-b border-ice-border px-2 pb-2.5">
                       <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-sapphire">
-                        Innovation Ecosystem
+                        Innovation Ecosystem · Hover to Preview
                       </span>
                       <Link
                         to="/verticals"
@@ -196,23 +239,52 @@ export function Navbar({ settings }: { settings?: WebsiteSettings }) {
                         <ArrowRight className="h-3 w-3" aria-hidden="true" />
                       </Link>
                     </div>
-                    <ul className="mt-2 grid grid-cols-2 gap-1.5">
-                      {verticals.map((v, idx) => (
-                        <li key={v.id}>
-                          <Link
-                            to={`/verticals/${v.slug}`}
-                            className="group/sub block rounded-xl border border-transparent bg-ice-alt/75 p-3 transition-all hover:border-gold/50 hover:bg-champagne/45"
-                          >
-                            <span className="block font-sans text-[10px] font-bold uppercase tracking-widest text-gold-dark">
-                              0{idx + 1}
-                            </span>
-                            <span className="mt-0.5 block font-sans text-xs font-semibold leading-snug text-midnight">
-                              {v.title}
-                            </span>
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
+                    <div className="mt-2.5 grid grid-cols-12 gap-3">
+                      <ul className="col-span-7 grid grid-cols-1 gap-1.5">
+                        {verticals.map((v, idx) => (
+                          <li key={v.id}>
+                            <Link
+                              to={`/verticals/${v.slug}`}
+                              onMouseEnter={() => setPreviewVerticalIdx(idx)}
+                              onFocus={() => setPreviewVerticalIdx(idx)}
+                              className={`group/sub flex items-center gap-2.5 rounded-xl border p-2.5 transition-all ${
+                                previewVerticalIdx === idx
+                                  ? 'border-gold/55 bg-champagne/45'
+                                  : 'border-transparent bg-ice-alt/75 hover:border-gold/50 hover:bg-champagne/35'
+                              }`}
+                            >
+                              <span className="font-sans text-[10px] font-bold uppercase tracking-widest text-gold-dark">
+                                0{idx + 1}
+                              </span>
+                              <span className="truncate font-sans text-xs font-semibold text-midnight">
+                                {v.title}
+                              </span>
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                      <div className="col-span-5 flex flex-col overflow-hidden rounded-xl border border-gold/30 bg-midnight text-ice">
+                        <div className="relative aspect-[16/10] overflow-hidden">
+                          <img
+                            src={VERTICAL_PREVIEWS[previewVerticalIdx % VERTICAL_PREVIEWS.length].image}
+                            alt={verticals[previewVerticalIdx]?.title || 'CRPF Vertical'}
+                            className="h-full w-full object-cover transition-transform duration-500"
+                          />
+                          <div className="absolute inset-0 bg-gradient-to-t from-midnight via-midnight/25 to-transparent" />
+                          <span className="absolute left-2.5 top-2.5 rounded-full border border-gold/45 bg-midnight/85 px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-widest text-champagne">
+                            {VERTICAL_PREVIEWS[previewVerticalIdx % VERTICAL_PREVIEWS.length].badge}
+                          </span>
+                        </div>
+                        <div className="flex flex-1 flex-col justify-between p-3">
+                          <p className="font-display text-sm font-bold leading-snug text-ice">
+                            {verticals[previewVerticalIdx]?.title}
+                          </p>
+                          <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-champagne/80">
+                            {verticals[previewVerticalIdx]?.shortDescription}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 </motion.div>
               )}
@@ -280,38 +352,48 @@ export function Navbar({ settings }: { settings?: WebsiteSettings }) {
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: 6, scale: 0.97 }}
                   transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-                  className="absolute left-0 top-full w-72 pt-3"
+                  className="absolute left-0 top-full w-[520px] pt-3"
                 >
-                  <div className="space-y-1.5 rounded-2xl border border-gold/35 bg-ice/95 p-2.5 shadow-editorial-lg backdrop-blur-2xl">
-                    {[
-                      {
-                        to: '/research',
-                        idx: '01',
-                        label: 'Research Portfolio & Outcomes',
-                        hint: 'Patents, publications & deployed solutions',
-                      },
-                      {
-                        to: '/incubation',
-                        idx: '02',
-                        label: 'Startup Incubation Cell',
-                        hint: 'Venture intake, lab access & IP mentorship',
-                      },
-                    ].map((sub) => (
-                      <Link
-                        key={sub.to}
-                        to={sub.to}
-                        className="block rounded-xl border border-transparent bg-ice-alt/75 p-3 transition-all hover:border-gold/50 hover:bg-champagne/45"
-                      >
-                        <div className="flex items-center justify-between">
-                          <span className="font-sans text-[10px] font-bold uppercase tracking-widest text-gold-dark">
-                            {sub.idx}
-                          </span>
-                          <ArrowRight className="h-3 w-3 text-sapphire" aria-hidden="true" />
-                        </div>
-                        <span className="mt-1 block font-sans text-xs font-bold text-midnight">{sub.label}</span>
-                        <span className="mt-0.5 block font-sans text-[11px] text-sapphire">{sub.hint}</span>
-                      </Link>
-                    ))}
+                  <div className="grid grid-cols-12 gap-3 rounded-2xl border border-gold/35 bg-ice/95 p-3 shadow-editorial-lg backdrop-blur-2xl">
+                    <div className="col-span-7 space-y-1.5">
+                      {RESEARCH_MENU_ITEMS.map((sub, idx) => (
+                        <Link
+                          key={sub.to}
+                          to={sub.to}
+                          onMouseEnter={() => setPreviewResearchIdx(idx)}
+                          onFocus={() => setPreviewResearchIdx(idx)}
+                          className={`block rounded-xl border p-3 transition-all ${
+                            previewResearchIdx === idx
+                              ? 'border-gold/55 bg-champagne/45'
+                              : 'border-transparent bg-ice-alt/75 hover:border-gold/50 hover:bg-champagne/35'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between">
+                            <span className="font-sans text-[10px] font-bold uppercase tracking-widest text-gold-dark">
+                              {sub.idx}
+                            </span>
+                            <ArrowRight className="h-3 w-3 text-sapphire" aria-hidden="true" />
+                          </div>
+                          <span className="mt-1 block font-sans text-xs font-bold text-midnight">{sub.label}</span>
+                          <span className="mt-0.5 block font-sans text-[11px] text-sapphire">{sub.hint}</span>
+                        </Link>
+                      ))}
+                    </div>
+                    <div className="col-span-5 flex flex-col overflow-hidden rounded-xl border border-gold/30 bg-midnight text-ice">
+                      <img
+                        src={RESEARCH_MENU_ITEMS[previewResearchIdx].image}
+                        alt={RESEARCH_MENU_ITEMS[previewResearchIdx].label}
+                        className="aspect-[16/10] w-full object-cover"
+                      />
+                      <div className="p-3">
+                        <span className="block text-[9px] font-bold uppercase tracking-widest text-gold">
+                          CRPF Showcase
+                        </span>
+                        <p className="mt-1 font-display text-sm font-bold leading-snug text-ice">
+                          {RESEARCH_MENU_ITEMS[previewResearchIdx].caption}
+                        </p>
+                      </div>
+                    </div>
                   </div>
                 </motion.div>
               )}
@@ -361,7 +443,7 @@ export function Navbar({ settings }: { settings?: WebsiteSettings }) {
       </div>
     </header>
 
-      {/* Animated Native <dialog> Navigation Drawer (sibling to pointer-events-none header) */}
+      {/* Fullscreen Luxury Editorial Mobile <dialog> Overlay */}
       <dialog
         id="mobile-nav-drawer"
         ref={drawerRef}
@@ -370,68 +452,90 @@ export function Navbar({ settings }: { settings?: WebsiteSettings }) {
           if (e.target === drawerRef.current) closeMobileDrawer();
         }}
         onCancel={closeMobileDrawer}
-        className="crpf-dialog pointer-events-auto fixed inset-y-0 right-0 ml-auto mr-0 h-full max-h-none w-full max-w-sm bg-midnight text-ice shadow-2xl"
+        className="crpf-dialog crpf-dialog-fullscreen pointer-events-auto fixed inset-0 bg-midnight text-ice"
       >
-        <div className="flex h-full flex-col overflow-y-auto border-l border-electric/30 bg-sapphire-aurora p-6">
-          <div className="flex items-center justify-between border-b border-platinum/15 pb-4">
-            <div>
-              <span className="block font-display text-lg font-bold text-ice">CRPF Ecosystem</span>
-              <span className="block text-[10px] font-bold uppercase tracking-[0.2em] text-electric-glow">
-                Navigation Directory
-              </span>
-            </div>
-            <button
-              type="button"
-              onClick={closeMobileDrawer}
-              aria-label="Close navigation menu"
-              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-platinum/25 bg-sapphire-card/60 text-ice hover:border-electric"
-            >
-              <X className="h-5 w-5" aria-hidden="true" />
-            </button>
-          </div>
-          <nav aria-label="Mobile" className="mt-5 flex-1 space-y-1.5">
-            {[
-              { to: '/', idx: '01', label: 'Home' },
-              { to: '/about', idx: '02', label: 'About Us' },
-              { to: '/verticals', idx: '03', label: 'Innovation Verticals' },
-              { to: '/people', idx: '04', label: 'People & Expertise' },
-              { to: '/research', idx: '05', label: 'Research & Impact' },
-              { to: '/incubation', idx: '06', label: 'Startup Incubation' },
-              { to: '/training', idx: '07', label: 'Training Programmes' },
-              { to: '/partnerships', idx: '08', label: 'Partnerships' },
-              { to: '/news-events', idx: '09', label: 'News & Events' },
-              { to: '/contact', idx: '10', label: 'Contact' },
-            ].map((item) => (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                end={item.to === '/'}
-                onClick={closeMobileDrawer}
-                className={({ isActive }) =>
-                  `flex items-center gap-3 rounded-xl px-3.5 py-3 font-sans text-sm font-medium transition-colors ${
-                    isActive
-                      ? 'border border-electric/50 bg-electric/20 text-ice font-semibold'
-                      : 'text-platinum hover:bg-sapphire/50 hover:text-ice'
-                  }`
-                }
-              >
-                <span className="w-6 font-display text-[11px] font-bold tracking-widest text-electric-glow">
-                  {item.idx}
+        <div className="relative flex min-h-full flex-col overflow-y-auto bg-sapphire-aurora px-6 py-7 sm:px-10 sm:py-10">
+          <div className="crpf-grain-texture pointer-events-none absolute inset-0" aria-hidden="true" />
+          <div className="relative mx-auto flex w-full max-w-4xl flex-1 flex-col">
+            <div className="flex items-center justify-between border-b border-platinum/20 pb-5">
+              <div>
+                <span className="block font-display text-2xl font-bold text-ice sm:text-3xl">
+                  CRPF Ecosystem
                 </span>
-                <span>{item.label}</span>
-              </NavLink>
-            ))}
-          </nav>
-          <div className="mt-6 border-t border-platinum/15 pt-5">
-            <CtaButton
-              to="/partnerships#collaborate-form"
-              variant="electric"
-              onClick={closeMobileDrawer}
-              className="w-full px-4 py-3 text-sm font-bold"
-            >
-              <span>Collaborate With Us</span>
-              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-            </CtaButton>
+                <span className="block text-[10px] font-bold uppercase tracking-[0.22em] text-electric-glow">
+                  Navigation Directory · CIT Bangalore
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={closeMobileDrawer}
+                aria-label="Close navigation menu"
+                className="inline-flex min-h-[46px] min-w-[46px] items-center justify-center rounded-full border border-gold/45 bg-midnight/75 text-ice hover:border-gold"
+              >
+                <X className="h-5 w-5" aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="my-auto grid flex-1 items-center gap-8 py-8 md:grid-cols-12">
+              <nav aria-label="Mobile" className="grid gap-1.5 sm:grid-cols-2 md:col-span-8">
+                {[
+                  { to: '/', idx: '01', label: 'Home' },
+                  { to: '/about', idx: '02', label: 'About Us' },
+                  { to: '/verticals', idx: '03', label: 'Innovation Verticals' },
+                  { to: '/people', idx: '04', label: 'People & Expertise' },
+                  { to: '/research', idx: '05', label: 'Research & Impact' },
+                  { to: '/incubation', idx: '06', label: 'Startup Incubation' },
+                  { to: '/training', idx: '07', label: 'Training Programmes' },
+                  { to: '/partnerships', idx: '08', label: 'Partnerships' },
+                  { to: '/news-events', idx: '09', label: 'News & Events' },
+                  { to: '/contact', idx: '10', label: 'Contact' },
+                ].map((item) => (
+                  <NavLink
+                    key={item.to}
+                    to={item.to}
+                    end={item.to === '/'}
+                    onClick={closeMobileDrawer}
+                    className={({ isActive }) =>
+                      `flex items-center gap-3 rounded-2xl px-4 py-3.5 transition-all ${
+                        isActive
+                          ? 'border border-gold/55 bg-gold/20 text-ice'
+                          : 'border border-transparent text-platinum hover:border-gold/30 hover:bg-sapphire/35 hover:text-ice'
+                      }`
+                    }
+                  >
+                    <span className="w-7 font-display text-xs font-bold italic text-gold">
+                      {item.idx}
+                    </span>
+                    <span className="font-display text-xl font-semibold tracking-tight sm:text-2xl">
+                      {item.label}
+                    </span>
+                  </NavLink>
+                ))}
+              </nav>
+
+              <div className="rounded-3xl border border-gold/35 bg-midnight/70 p-6 backdrop-blur-xl md:col-span-4">
+                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-gold">
+                  Initiate Research Dialog
+                </p>
+                <p className="mt-2 font-display text-xl font-bold text-ice">
+                  Industry Sponsorships, Training &amp; Incubation
+                </p>
+                <p className="mt-2 text-xs leading-relaxed text-champagne/80">
+                  Cambridge Institute of Technology Campus · Bangalore
+                </p>
+                <div className="mt-5">
+                  <CtaButton
+                    to="/partnerships#collaborate-form"
+                    variant="electric"
+                    onClick={closeMobileDrawer}
+                    className="w-full px-4 py-3 text-sm font-bold"
+                  >
+                    <span>Collaborate With Us</span>
+                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                  </CtaButton>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </dialog>

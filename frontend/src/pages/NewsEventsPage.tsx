@@ -312,6 +312,7 @@ export function NewsEventsPage() {
                       <figure className="flex h-full flex-col">
                         <button
                           type="button"
+                          data-cursor-view="View"
                           onClick={() => openLightbox(item)}
                           className="block w-full overflow-hidden border-b border-sage-border text-left"
                           aria-label={`Open full-screen photo: ${item.title}`}
@@ -340,6 +341,7 @@ export function NewsEventsPage() {
                         <figure className="flex h-full flex-col">
                           <button
                             type="button"
+                            data-cursor-view="View"
                             onClick={() =>
                               openLightbox({
                                 id: photo.id,

@@ -61,8 +61,24 @@ export function PublicLayout() {
     if (!location.hash) {
       window.scrollTo({ top: 0, behavior: 'auto' });
     }
-    ScrollTrigger.refresh();
+    const id = window.requestAnimationFrame(() => ScrollTrigger.refresh());
+    return () => window.cancelAnimationFrame(id);
   }, [location.pathname, location.hash]);
+
+  // Keep GSAP ScrollTrigger positions synced cleanly after async API content / images settle
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof ResizeObserver === 'undefined') return;
+    let timer = 0;
+    const ro = new ResizeObserver(() => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => ScrollTrigger.refresh(), 120);
+    });
+    ro.observe(document.body);
+    return () => {
+      window.clearTimeout(timer);
+      ro.disconnect();
+    };
+  }, []);
 
   return (
     <div className="flex min-h-screen flex-col bg-midnight text-ice">

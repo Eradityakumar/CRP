@@ -4,7 +4,8 @@ import { WebsiteSettings } from '../types';
 import { SeoHead } from '../components/SeoHead';
 import { PageHeroBand } from '../components/PageHeroBand';
 import { SectionHeader } from '../components/SectionHeader';
-import { ImageReveal, MotionReveal } from '../components/MotionReveal';
+import { ImageReveal, KineticHeading, MotionReveal } from '../components/MotionReveal';
+import { StackingCards } from '../components/StackingCards';
 import { SpotlightCard } from '../components/SpotlightCard';
 import { CtaButton } from '../components/CtaButton';
 
@@ -51,7 +52,7 @@ export function AboutPage() {
       />
 
       {/* Vision & Mission Swiss Split */}
-      <section className="crpf-view-reveal bg-ivory py-16">
+      <section data-theme="ivory" className="crpf-view-reveal bg-ivory py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="crpf-swiss-grid overflow-hidden rounded-xl lg:grid-cols-2 shadow-editorial">
             <MotionReveal className="crpf-swiss-cell group p-8 sm:p-10">
@@ -83,30 +84,33 @@ export function AboutPage() {
         </div>
       </section>
 
-      {/* Core Objectives: Sticky Left Anchor + 2x2 Swiss Matrix */}
-      <section className="crpf-view-reveal border-y border-sage-border bg-ivory-alt py-16">
-        <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
-          <div className="lg:col-span-4">
-            <div className="lg:sticky lg:top-24">
-              <SectionHeader
-                indexCode="02"
-                eyebrow="Foundation Objectives"
-                title="Four Pillars of Institutional Impact"
-                subtitle="Designed to convert campus intellectual capital into commercial solutions, ventures, and skilled human capital."
-              />
-            </div>
+      {/* Core Objectives: Sticky Left Anchor + Sticky Stacking Pillar Folios */}
+      <section data-theme="ivory" className="crpf-view-reveal overflow-x-clip border-y border-sage-border bg-ivory-alt py-20">
+        <div className="mx-auto grid max-w-7xl items-start gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
+          <div className="lg:sticky lg:top-28 lg:col-span-5">
+            <SectionHeader
+              indexCode="02"
+              eyebrow="Foundation Objectives"
+              title="Four Pillars of Institutional Impact"
+              subtitle="Designed to convert campus intellectual capital into commercial solutions, ventures, and skilled human capital."
+            />
+            <KineticHeading as="h3" className="mt-6 font-display text-2xl font-semibold text-[#604536]">
+              Scroll through each mandate folio →
+            </KineticHeading>
           </div>
 
-          <div className="crpf-swiss-grid sm:grid-cols-2 lg:col-span-8 rounded-xl overflow-hidden shadow-editorial">
-            {objectives.map((obj, idx) => (
-              <MotionReveal key={obj.title} delay={idx * 0.05} className="crpf-swiss-cell p-7">
-                <span className="font-sans text-[11px] font-bold uppercase tracking-[0.18em] text-champagne-dark">
-                  Pillar 0{idx + 1}
-                </span>
-                <h3 className="mt-3 font-sans text-lg font-bold text-forest">{obj.title}</h3>
-                <p className="mt-2.5 text-sm leading-relaxed text-ink-muted">{obj.description}</p>
-              </MotionReveal>
-            ))}
+          <div className="lg:col-span-7">
+            <StackingCards
+              items={objectives.map((obj, idx) => ({
+                id: obj.title,
+                indexLabel: `0${idx + 1}`,
+                eyebrow: 'Institutional Mandate',
+                title: obj.title,
+                description: obj.description,
+                highlight: idx % 2 === 0 ? 'Section 8 Charter' : 'CIT Synergy',
+                tone: (['ivory', 'champagne', 'bronze', 'mocha'] as const)[idx % 4],
+              }))}
+            />
           </div>
         </div>
       </section>

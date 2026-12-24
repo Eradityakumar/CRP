@@ -162,7 +162,7 @@ export function PeoplePage() {
         }
       />
 
-      <section className="bg-ice py-16 text-midnight">
+      <section data-theme="ivory" className="bg-ice py-16 text-midnight">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           {isLoading ? (
             <CardSkeleton count={8} />
@@ -190,7 +190,7 @@ export function PeoplePage() {
               {filtered.map((person, idx) => (
                 <MotionReveal key={person.id} delay={idx * 0.03} className="h-full">
                   <SpotlightCard tilt variant="light" data-cursor="Profile" className="group h-full overflow-hidden">
-                    <div className="relative h-56 overflow-hidden bg-sapphire-deep">
+                    <div data-cursor-view="View" className="relative h-56 overflow-hidden bg-sapphire-deep">
                       {person.photo?.url ? (
                         <img
                           src={resolveMediaUrl(person.photo.url) || ''}

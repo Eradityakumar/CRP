@@ -1,15 +1,19 @@
 import { useEffect, useState } from 'react';
 
 /**
- * Refined architectural champagne ring cursor for desktop fine-pointer devices.
- * Subtle hairline geometry with zero opaque text badges obstructing content;
- * automatically disabled on touch and reduced-motion devices.
+ * Desktop-only champagne cursor system:
+ * - Precision champagne center dot + lagged smooth follower ring
+ * - Soft ambient champagne spotlight
+ * - Minimal "View" tag ONLY over research/facility imagery ([data-cursor-view])
+ * - Hidden seamlessly over text inputs, selects, buttons/controls where native cursor matters,
+ *   and completely disabled on touch and prefers-reduced-motion devices.
  */
 export function CustomCursor() {
   const [enabled, setEnabled] = useState(false);
-  const [pos, setPos] = useState({ x: -100, y: -100 });
+  const [dotPos, setDotPos] = useState({ x: -100, y: -100 });
+  const [ringPos, setRingPos] = useState({ x: -100, y: -100 });
   const [interactive, setInteractive] = useState(false);
-  const [mediaTarget, setMediaTarget] = useState(false);
+  const [viewLabel, setViewLabel] = useState<string | null>(null);
   const [suppressed, setSuppressed] = useState(false);
   const [visible, setVisible] = useState(false);
 
@@ -24,13 +28,14 @@ export function CustomCursor() {
     let rafId = 0;
     let targetX = -100;
     let targetY = -100;
-    let currentX = -100;
-    let currentY = -100;
+    let ringX = -100;
+    let ringY = -100;
 
     const tick = () => {
-      currentX += (targetX - currentX) * 0.22;
-      currentY += (targetY - currentY) * 0.22;
-      setPos({ x: currentX, y: currentY });
+      ringX += (targetX - ringX) * 0.18;
+      ringY += (targetY - ringY) * 0.18;
+      setDotPos({ x: targetX, y: targetY });
+      setRingPos({ x: ringX, y: ringY });
       rafId = requestAnimationFrame(tick);
     };
 
@@ -40,14 +45,17 @@ export function CustomCursor() {
       setVisible(true);
 
       const target = e.target as HTMLElement | null;
-      const isFormControl = Boolean(
+      const isFormOrText = Boolean(
         target?.closest('input, textarea, select, [contenteditable], .no-custom-cursor')
       );
-      setSuppressed(isFormControl);
-      const isVisual = Boolean(target?.closest('[data-cursor], img'));
-      setMediaTarget(!isFormControl && isVisual);
+      setSuppressed(isFormOrText);
+
+      const viewEl = target?.closest('[data-cursor-view]') as HTMLElement | null;
+      const explicitLabel = viewEl?.getAttribute('data-cursor-view') || null;
+      setViewLabel(!isFormOrText && explicitLabel ? explicitLabel : null);
+
       const control = target?.closest('a, button, [role="tab"], summary, [data-cursor]');
-      setInteractive(!isFormControl && Boolean(control));
+      setInteractive(!isFormOrText && Boolean(control));
     };
 
     const onLeave = () => setVisible(false);
@@ -65,37 +73,56 @@ export function CustomCursor() {
 
   if (!enabled) return null;
 
-  const ringClass = mediaTarget
-    ? 'h-11 w-11 border-[#C5A572]/90 bg-[#DECDB9]/15 backdrop-blur-[1px]'
+  const showCursor = visible && !suppressed;
+  const ringClass = viewLabel
+    ? 'h-14 w-14 border-[#DECDB9]/95 bg-[#241C18]/25 backdrop-blur-[2px]'
     : interactive
-      ? 'h-8 w-8 border-[#C5A572]/85 bg-[#DECDB9]/10 backdrop-blur-[1px]'
-      : 'h-5 w-5 border-[#A78B71]/55 bg-transparent';
+      ? 'h-9 w-9 border-[#C5A572]/85 bg-[#DECDB9]/12 backdrop-blur-[1px]'
+      : 'h-6 w-6 border-[#A78B71]/55 bg-transparent';
 
   return (
-    <div
-      aria-hidden="true"
-      className="pointer-events-none fixed left-0 top-0 z-[9998] hidden lg:block"
-      style={{
-        transform: `translate3d(${pos.x}px, ${pos.y}px, 0)`,
-        opacity: visible && !suppressed ? 1 : 0,
-        transition: 'opacity 180ms ease-out',
-      }}
-    >
-      {/* Subtle Cursor-Following Champagne Ambient Spotlight */}
+    <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[9998] hidden lg:block">
+      {/* Subtle Cursor-Following Champagne Ambient Spotlight & Outer Follower Ring */}
       <div
-        className="-translate-x-1/2 -translate-y-1/2 rounded-full transition-opacity duration-300"
         style={{
-          position: 'absolute',
-          width: mediaTarget ? '260px' : '210px',
-          height: mediaTarget ? '260px' : '210px',
-          background:
-            'radial-gradient(circle, rgba(197,165,114,0.12) 0%, rgba(222,205,185,0.04) 45%, transparent 72%)',
+          transform: `translate3d(${ringPos.x}px, ${ringPos.y}px, 0)`,
+          opacity: showCursor ? 1 : 0,
+          transition: 'opacity 180ms ease-out',
         }}
-      />
-      {/* Refined Hairline Architectural Ring */}
+        className="absolute left-0 top-0"
+      >
+        <div
+          className="-translate-x-1/2 -translate-y-1/2 rounded-full"
+          style={{
+            position: 'absolute',
+            width: viewLabel ? '280px' : '215px',
+            height: viewLabel ? '280px' : '215px',
+            background:
+              'radial-gradient(circle, rgba(197,165,114,0.13) 0%, rgba(222,205,185,0.04) 46%, transparent 72%)',
+          }}
+        />
+        <div
+          className={`flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border transition-all duration-200 ${ringClass}`}
+        >
+          {viewLabel && (
+            <span className="font-sans text-[9px] font-bold uppercase tracking-[0.2em] text-[#FAF6EF]">
+              {viewLabel}
+            </span>
+          )}
+        </div>
+      </div>
+
+      {/* Precision Champagne Core Dot */}
       <div
-        className={`-translate-x-1/2 -translate-y-1/2 rounded-full border transition-all duration-200 ${ringClass}`}
-      />
+        style={{
+          transform: `translate3d(${dotPos.x}px, ${dotPos.y}px, 0)`,
+          opacity: showCursor && !viewLabel ? 1 : 0,
+          transition: 'opacity 150ms ease-out',
+        }}
+        className="absolute left-0 top-0"
+      >
+        <div className="h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#C5A572] shadow-[0_0_8px_rgba(197,165,114,0.85)]" />
+      </div>
     </div>
   );
 }

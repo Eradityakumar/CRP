@@ -37,7 +37,7 @@ export function TrainingPage() {
         rightSlot={
           <ImageReveal delay={0.1}>
             <SpotlightCard variant="glass-dark" className="group overflow-hidden border-electric/35">
-              <div className="overflow-hidden">
+              <div data-cursor-view="View" className="overflow-hidden">
                 <img
                   src="/images/training-workshop.webp"
                   alt="Engineers and faculty participating in a CRPF technical training seminar"
@@ -51,7 +51,7 @@ export function TrainingPage() {
         }
       />
 
-      <section className="bg-ice py-16 text-midnight">
+      <section data-theme="ivory" className="bg-ice py-16 text-midnight">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           {isLoading ? (
             <CardSkeleton count={6} />
@@ -80,7 +80,7 @@ export function TrainingPage() {
                       }`}
                     >
                       {idx === 0 && (
-                        <div className="mb-5 overflow-hidden rounded-xl border border-platinum/20">
+                        <div data-cursor-view="View" className="mb-5 overflow-hidden rounded-xl border border-platinum/20">
                           <img
                             src="/images/training-workshop.webp"
                             alt={prog.title}
