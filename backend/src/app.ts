@@ -6,12 +6,17 @@ import session from 'express-session';
 import connectPgSimple from 'connect-pg-simple';
 import pg from 'pg';
 import { env } from './config/env.js';
+import { prisma } from './config/prisma.js';
 import { apiRateLimiter } from './middleware/rateLimit.middleware.js';
 import { errorHandler, notFoundHandler } from './middleware/error.middleware.js';
 import authRoutes from './routes/auth.routes.js';
 import publicRoutes from './routes/public.routes.js';
 import adminRoutes from './routes/admin.routes.js';
 import mediaRoutes from './routes/media.routes.js';
+
+declare global {
+  var __pgPool: pg.Pool | undefined;
+}
 
 export function createApp() {
   const app = express();
@@ -59,39 +64,83 @@ export function createApp() {
   app.use(express.urlencoded({ extended: true, limit: '2mb' }));
   app.use('/api', apiRateLimiter);
 
-  // PostgreSQL-backed HTTP-only session store
-  const PgSessionStore = connectPgSimple(session);
-  const pgPool = new pg.Pool({ connectionString: env.DATABASE_URL });
+  // PostgreSQL-backed HTTP-only session store (guarded cleanly when DB env is unconfigured)
+  if (env.DATABASE_URL) {
+    const PgSessionStore = connectPgSimple(session);
+    const pgPool = global.__pgPool || new pg.Pool({ connectionString: env.DATABASE_URL });
+    global.__pgPool = pgPool;
 
-  app.use(
-    session({
-      store: new PgSessionStore({
-        pool: pgPool,
-        tableName: 'user_sessions',
-        createTableIfMissing: true,
-      }),
-      name: env.SESSION_COOKIE_NAME,
-      secret: env.SESSION_SECRET,
-      resave: false,
-      saveUninitialized: false,
-      rolling: true,
-      cookie: {
-        httpOnly: true,
-        secure: env.IS_PROD,
-        sameSite: 'lax',
-        maxAge: env.SESSION_MAX_AGE_MS,
-      },
-    })
-  );
+    app.use(
+      session({
+        store: new PgSessionStore({
+          pool: pgPool,
+          tableName: 'user_sessions',
+          createTableIfMissing: !env.IS_VERCEL,
+          pruneSessionInterval: env.IS_VERCEL ? false : 900,
+        }),
+        name: env.SESSION_COOKIE_NAME,
+        secret: env.SESSION_SECRET,
+        resave: false,
+        saveUninitialized: false,
+        rolling: true,
+        cookie: {
+          httpOnly: true,
+          secure: env.IS_PROD,
+          sameSite: 'lax',
+          maxAge: env.SESSION_MAX_AGE_MS,
+        },
+      })
+    );
+  }
 
-  // Health check
-  app.get('/api/health', (_req, res) => {
-    res.json({
-      success: true,
-      service: 'crpf-api',
-      environment: env.NODE_ENV,
-      timestamp: new Date().toISOString(),
-    });
+  // Health & DB readiness check (reports missing Vercel env vars or migration status clearly)
+  app.get('/api/health', async (_req, res) => {
+    if (!env.DATABASE_URL) {
+      res.status(503).json({
+        success: false,
+        service: 'crpf-api',
+        environment: env.NODE_ENV,
+        code: 'DATABASE_NOT_CONFIGURED',
+        missingEnv: env.MISSING_RUNTIME_ENV,
+        message: 'DATABASE_URL is missing in deployment environment variables.',
+        timestamp: new Date().toISOString(),
+      });
+      return;
+    }
+
+    try {
+      await prisma.$queryRaw`SELECT 1`;
+      res.json({
+        success: true,
+        service: 'crpf-api',
+        environment: env.NODE_ENV,
+        database: 'connected',
+        missingEnv: env.MISSING_RUNTIME_ENV,
+        timestamp: new Date().toISOString(),
+      });
+    } catch (err) {
+      res.status(503).json({
+        success: false,
+        service: 'crpf-api',
+        environment: env.NODE_ENV,
+        code: 'DATABASE_UNREACHABLE',
+        message: err instanceof Error ? err.message : 'Unable to reach PostgreSQL database',
+        timestamp: new Date().toISOString(),
+      });
+    }
+  });
+
+  app.use('/api', (req, res, next) => {
+    if (!env.DATABASE_URL) {
+      res.status(503).json({
+        success: false,
+        code: 'DATABASE_NOT_CONFIGURED',
+        message: 'Backend database is not configured yet. Set DATABASE_URL in Vercel Environment Variables.',
+        path: req.path,
+      });
+      return;
+    }
+    next();
   });
 
   app.use('/api/auth', authRoutes);

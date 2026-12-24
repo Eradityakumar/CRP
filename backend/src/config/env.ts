@@ -4,10 +4,12 @@ import { z } from 'zod';
 
 dotenv.config();
 
+const isVercel = process.env.VERCEL === '1';
+
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().positive().default(5001),
-  DATABASE_URL: z.string().min(1, 'DATABASE_URL is required'),
+  DATABASE_URL: isVercel ? z.string().optional().default('') : z.string().min(1, 'DATABASE_URL is required'),
   SESSION_SECRET: z.string().optional(),
   SESSION_COOKIE_NAME: z.string().default('crpf_sid'),
   SESSION_MAX_AGE_MS: z.coerce.number().int().positive().default(8 * 60 * 60 * 1000),
@@ -41,8 +43,16 @@ if (!parsed.success) {
 
 const raw = parsed.data;
 
+const missingRuntimeEnv: string[] = [];
+if (!raw.DATABASE_URL) {
+  missingRuntimeEnv.push('DATABASE_URL');
+}
 if (raw.NODE_ENV === 'production' && (!raw.SESSION_SECRET || raw.SESSION_SECRET.length < 32)) {
-  throw new Error('SESSION_SECRET must be at least 32 characters in production.');
+  if (isVercel) {
+    missingRuntimeEnv.push('SESSION_SECRET (min 32 chars)');
+  } else {
+    throw new Error('SESSION_SECRET must be at least 32 characters in production.');
+  }
 }
 
 const sessionSecret =
@@ -73,10 +83,12 @@ export const env = {
     process.env.PUBLIC_BASE_URL ||
     (vercelHost ? `https://${vercelHost}` : raw.PUBLIC_BASE_URL),
   SESSION_SECRET: sessionSecret,
-  TRUST_PROXY_BOOL: raw.TRUST_PROXY === 'true' || process.env.VERCEL === '1',
+  TRUST_PROXY_BOOL: raw.TRUST_PROXY === 'true' || isVercel,
   SMTP_SECURE_BOOL: raw.SMTP_SECURE === 'true',
   CORS_ORIGINS: Array.from(new Set([...configuredCorsOrigins, ...vercelOrigins])),
   MAX_UPLOAD_BYTES: raw.MAX_UPLOAD_SIZE_MB * 1024 * 1024,
   IS_PROD: raw.NODE_ENV === 'production',
   IS_TEST: raw.NODE_ENV === 'test',
+  IS_VERCEL: isVercel,
+  MISSING_RUNTIME_ENV: missingRuntimeEnv,
 };

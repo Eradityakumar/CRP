@@ -11,6 +11,4 @@ export const prisma =
     log: env.IS_PROD ? ['error', 'warn'] : ['error', 'warn'],
   });
 
-if (!env.IS_PROD) {
-  global.__prisma = prisma;
-}
+global.__prisma = prisma;

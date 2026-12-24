@@ -1,10 +1,15 @@
 import { Request, Response } from 'express';
-import bcrypt from 'bcrypt';
 import { prisma } from '../config/prisma.js';
 import { BadRequestError, ConflictError, ForbiddenError, NotFoundError, UnauthorizedError } from '../utils/errors.js';
 import { ensureCsrfToken } from '../middleware/auth.middleware.js';
 import { recordAuditLog } from '../services/audit.service.js';
 import { env } from '../config/env.js';
+
+// Lazy-load native bcrypt so cold starts on public routes never load native bindings unnecessarily
+async function getBcrypt() {
+  const mod = await import('bcrypt');
+  return mod.default ?? mod;
+}
 
 const MAX_FAILED_ATTEMPTS = 5;
 const LOCK_DURATION_MS = 15 * 60 * 1000;
@@ -37,6 +42,7 @@ export async function login(req: Request, res: Response): Promise<void> {
     throw new UnauthorizedError(`Account temporarily locked due to repeated failed attempts. Try again in ${minutesLeft} minute(s).`);
   }
 
+  const bcrypt = await getBcrypt();
   const passwordMatches = await bcrypt.compare(password, user.passwordHash);
   if (!passwordMatches) {
     const nextFailed = user.failedLoginAttempts + 1;
@@ -170,6 +176,7 @@ export async function changePassword(req: Request, res: Response): Promise<void>
   const user = await prisma.user.findUnique({ where: { id: req.currentUser.id } });
   if (!user) throw new NotFoundError('User not found');
 
+  const bcrypt = await getBcrypt();
   const valid = await bcrypt.compare(currentPassword, user.passwordHash);
   if (!valid) {
     throw new BadRequestError('Current password is incorrect.');
@@ -231,6 +238,7 @@ export async function createUser(req: Request, res: Response): Promise<void> {
     throw new BadRequestError('Invalid role specified.');
   }
 
+  const bcrypt = await getBcrypt();
   const passwordHash = await bcrypt.hash(password, BCRYPT_ROUNDS);
   const created = await prisma.user.create({
     data: {
@@ -293,6 +301,7 @@ export async function updateUser(req: Request, res: Response): Promise<void> {
   if (roleId !== target.roleId) data.roleId = roleId;
   if (isActive !== undefined) data.isActive = isActive;
   if (resetPassword) {
+    const bcrypt = await getBcrypt();
     data.passwordHash = await bcrypt.hash(resetPassword, BCRYPT_ROUNDS);
     data.mustChangePassword = true;
     data.failedLoginAttempts = 0;
