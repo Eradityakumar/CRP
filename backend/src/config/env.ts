@@ -50,14 +50,32 @@ const sessionSecret =
     ? raw.SESSION_SECRET
     : crypto.randomBytes(32).toString('hex');
 
+const vercelHost =
+  process.env.VERCEL_PROJECT_PRODUCTION_URL ||
+  process.env.VERCEL_BRANCH_URL ||
+  process.env.VERCEL_URL;
+
+const vercelOrigins = [
+  process.env.VERCEL_PROJECT_PRODUCTION_URL,
+  process.env.VERCEL_BRANCH_URL,
+  process.env.VERCEL_URL,
+]
+  .filter((h): h is string => Boolean(h))
+  .map((h) => (h.startsWith('http') ? h : `https://${h}`));
+
+const configuredCorsOrigins = raw.CORS_ORIGIN.split(',')
+  .map((o) => o.trim())
+  .filter(Boolean);
+
 export const env = {
   ...raw,
+  PUBLIC_BASE_URL:
+    process.env.PUBLIC_BASE_URL ||
+    (vercelHost ? `https://${vercelHost}` : raw.PUBLIC_BASE_URL),
   SESSION_SECRET: sessionSecret,
-  TRUST_PROXY_BOOL: raw.TRUST_PROXY === 'true',
+  TRUST_PROXY_BOOL: raw.TRUST_PROXY === 'true' || process.env.VERCEL === '1',
   SMTP_SECURE_BOOL: raw.SMTP_SECURE === 'true',
-  CORS_ORIGINS: raw.CORS_ORIGIN.split(',')
-    .map((o) => o.trim())
-    .filter(Boolean),
+  CORS_ORIGINS: Array.from(new Set([...configuredCorsOrigins, ...vercelOrigins])),
   MAX_UPLOAD_BYTES: raw.MAX_UPLOAD_SIZE_MB * 1024 * 1024,
   IS_PROD: raw.NODE_ENV === 'production',
   IS_TEST: raw.NODE_ENV === 'test',
