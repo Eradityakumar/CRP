@@ -5,10 +5,21 @@ declare global {
   var __prisma: PrismaClient | undefined;
 }
 
-export const prisma =
-  global.__prisma ||
-  new PrismaClient({
-    log: env.IS_PROD ? ['error', 'warn'] : ['error', 'warn'],
-  });
+export function getPrisma(): PrismaClient {
+  if (!global.__prisma) {
+    global.__prisma = new PrismaClient({
+      log: env.IS_PROD ? ['error', 'warn'] : ['error', 'warn'],
+    });
+  }
+  return global.__prisma;
+}
 
-global.__prisma = prisma;
+// Lazy proxy defers PrismaClient instantiation until first property access so serverless cold-boot
+// diagnostics (/api/health) can report env/engine issues cleanly instead of crashing on module import.
+export const prisma = new Proxy({} as PrismaClient, {
+  get(_target, prop, receiver) {
+    const client = getPrisma();
+    const value = Reflect.get(client, prop, receiver);
+    return typeof value === 'function' ? value.bind(client) : value;
+  },
+});
