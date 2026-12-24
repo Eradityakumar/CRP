@@ -1,0 +1,577 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── ENUMS ───────────────────────────────────────────────────────────────────
+
+enum RoleName {
+  SUPER_ADMIN
+  CONTENT_EDITOR
+  APPLICATION_MANAGER
+}
+
+enum PublishStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum ApplicationStatus {
+  SUBMITTED
+  UNDER_REVIEW
+  SHORTLISTED
+  ACCEPTED
+  REJECTED
+}
+
+enum EnquiryStatus {
+  NEW
+  IN_PROGRESS
+  RESPONDED
+  CLOSED
+}
+
+enum TeamCategory {
+  DIRECTOR
+  DEPARTMENT_HEAD
+  RESEARCH_FACULTY
+  IAB_MEMBER
+  INDUSTRY_EXPERT
+  MENTOR
+}
+
+enum ResearchCategory {
+  SPONSORED_RESEARCH
+  PRODUCT_SOLUTION
+  TECHNOLOGY_TRANSFER
+  APPLIED_RESEARCH
+}
+
+enum PartnerType {
+  INDUSTRY
+  ACADEMIC
+  GOVERNMENT
+  RESEARCH_INSTITUTE
+  STARTUP_ECOSYSTEM
+  CSR
+  INTERNATIONAL
+}
+
+enum StorageProvider {
+  LOCAL
+  CLOUDINARY
+  S3
+}
+
+// ─── AUTH, RBAC & SESSIONS ───────────────────────────────────────────────────
+
+model Role {
+  id          String   @id @default(cuid())
+  name        RoleName @unique
+  label       String
+  description String
+  permissions Json     @default("[]")
+  users       User[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model User {
+  id                  String    @id @default(cuid())
+  email               String    @unique
+  passwordHash        String
+  fullName            String
+  roleId              String
+  role                Role      @relation(fields: [roleId], references: [id])
+  isActive            Boolean   @default(true)
+  lastLoginAt         DateTime?
+  failedLoginAttempts Int       @default(0)
+  lockedUntil         DateTime?
+  mustChangePassword  Boolean   @default(false)
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  uploadedAssets        MediaAsset[]            @relation("UploadedBy")
+  updatedSettings       WebsiteSettings[]       @relation("UpdatedBy")
+  reviewedRegistrations TrainingRegistration[]  @relation("ReviewedRegistrationBy")
+  reviewedIncubations   IncubationApplication[] @relation("ReviewedIncubationBy")
+  reviewedCollab        CollaborationEnquiry[]  @relation("ReviewedCollabBy")
+  reviewedContacts      ContactEnquiry[]        @relation("ReviewedContactBy")
+  auditLogs             AuditLog[]
+
+  @@index([email])
+  @@index([roleId])
+}
+
+model UserSession {
+  sid    String   @id @db.VarChar
+  sess   Json     @db.Json
+  expire DateTime @db.Timestamp(6)
+
+  @@index([expire], map: "IDX_session_expire")
+  @@map("user_sessions")
+}
+
+// ─── SETTINGS & MEDIA ────────────────────────────────────────────────────────
+
+model WebsiteSettings {
+  id                    String   @id @default(cuid())
+  key                   String   @unique @default("primary")
+  siteName              String
+  shortName             String   @default("CRPF")
+  tagline               String
+  heroHeadline          String
+  heroSubheadline       String
+  heroAffiliationBadge  String
+  heroVerificationNote  String?
+  aboutIntro            String
+  aboutVision           String
+  aboutMission          String
+  aboutObjectivesJson   Json     @default("[]")
+  aboutCitAssociation   String
+  aboutRoadmapJson      Json     @default("[]")
+  aboutGovernanceJson   Json     @default("[]")
+  impactStatsJson       Json     @default("[]")
+  incubationSupportJson Json     @default("[]")
+  contactAddress        String
+  contactEmail          String
+  industryEmail         String
+  incubateEmail         String
+  directorEmail         String
+  contactPhone          String?
+  departmentContactsJson Json    @default("[]")
+  googleMapsEmbedUrl    String?
+  businessHours         String?
+  footerText            String
+  seoTitle              String
+  seoDescription        String
+  seoOgImage            String?
+  updatedById           String?
+  updatedBy             User?    @relation("UpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+  updatedAt             DateTime @updatedAt
+}
+
+model MediaAsset {
+  id              String          @id @default(cuid())
+  filename        String
+  originalName    String
+  mimeType        String
+  sizeBytes       Int
+  storageProvider StorageProvider @default(LOCAL)
+  storageKey      String          @unique
+  url             String
+  isPrivate       Boolean         @default(false)
+  altText         String?
+  uploadedById    String?
+  uploadedBy      User?           @relation("UploadedBy", fields: [uploadedById], references: [id], onDelete: SetNull)
+  createdAt       DateTime        @default(now())
+
+  verticalHeroes         InnovationVertical[]    @relation("VerticalHeroImage")
+  teamPhotos             TeamMember[]            @relation("TeamPhoto")
+  projectImages          ResearchProject[]       @relation("ProjectImage")
+  projectDocs            ResearchProject[]       @relation("ProjectPublicDoc")
+  publicationDocs        ResearchPublication[]   @relation("PublicationPublicDoc")
+  patentDocs             Patent[]                @relation("PatentPublicDoc")
+  startupLogos           Startup[]               @relation("StartupLogo")
+  programmeBrochures     TrainingProgramme[]     @relation("ProgrammeBrochure")
+  programmeImages        TrainingProgramme[]     @relation("ProgrammeImage")
+  incubationPitchDecks   IncubationApplication[] @relation("IncubationPitchDeck")
+  collaborationDocs      CollaborationEnquiry[]  @relation("CollaborationDoc")
+  partnerLogos           Partner[]               @relation("PartnerLogo")
+  newsCoverImages        News[]                  @relation("NewsCoverImage")
+  eventCoverImages       Event[]                 @relation("EventCoverImage")
+  galleryItems           Gallery[]               @relation("GalleryMedia")
+
+  @@index([isPrivate])
+  @@index([createdAt])
+}
+
+// ─── CORE INSTITUTIONAL CONTENT ──────────────────────────────────────────────
+
+model InnovationVertical {
+  id                      String        @id @default(cuid())
+  slug                    String        @unique
+  title                   String
+  shortDescription        String
+  fullDescription         String
+  objectivesJson          Json          @default("[]")
+  servicesJson            Json          @default("[]")
+  capabilitiesJson        Json          @default("[]")
+  stakeholderBenefitsJson Json          @default("[]")
+  tagsJson                Json          @default("[]")
+  iconName                String        @default("Layers")
+  accentColor             String        @default("#0D7B74")
+  heroImageId             String?
+  heroImage               MediaAsset?   @relation("VerticalHeroImage", fields: [heroImageId], references: [id], onDelete: SetNull)
+  displayOrder            Int           @default(0)
+  status                  PublishStatus @default(DRAFT)
+  isDemo                  Boolean       @default(false)
+  createdAt               DateTime      @default(now())
+  updatedAt               DateTime      @updatedAt
+
+  researchProjects ResearchProject[]
+
+  @@index([status, displayOrder])
+}
+
+model TeamMember {
+  id                    String        @id @default(cuid())
+  slug                  String        @unique
+  fullName              String
+  designation           String
+  category              TeamCategory
+  department            String
+  bio                   String
+  expertiseJson         Json          @default("[]")
+  researchInterestsJson Json          @default("[]")
+  email                 String?
+  phone                 String?
+  linkedinUrl           String?
+  scholarUrl            String?
+  orcidUrl              String?
+  photoId               String?
+  photo                 MediaAsset?   @relation("TeamPhoto", fields: [photoId], references: [id], onDelete: SetNull)
+  displayOrder          Int           @default(0)
+  status                PublishStatus @default(DRAFT)
+  isDemo                Boolean       @default(false)
+  createdAt             DateTime      @default(now())
+  updatedAt             DateTime      @updatedAt
+
+  ledProjects ResearchProject[] @relation("LeadResearcher")
+
+  @@index([status, category, displayOrder])
+  @@index([department])
+}
+
+// ─── RESEARCH OUTCOMES & IMPACT ──────────────────────────────────────────────
+
+model ResearchProject {
+  id                String              @id @default(cuid())
+  slug              String              @unique
+  title             String
+  summary           String
+  description       String
+  category          ResearchCategory
+  year              Int
+  projectStatus     String              @default("Ongoing")
+  leadResearcherId  String?
+  leadResearcher    TeamMember?         @relation("LeadResearcher", fields: [leadResearcherId], references: [id], onDelete: SetNull)
+  researchersText   String
+  verticalId        String?
+  vertical          InnovationVertical? @relation(fields: [verticalId], references: [id], onDelete: SetNull)
+  fundingAgency     String?
+  clientName        String?
+  deploymentLocation String?
+  externalUrl       String?
+  publicDocumentId  String?
+  publicDocument    MediaAsset?         @relation("ProjectPublicDoc", fields: [publicDocumentId], references: [id], onDelete: SetNull)
+  imageId           String?
+  image             MediaAsset?         @relation("ProjectImage", fields: [imageId], references: [id], onDelete: SetNull)
+  confidentialNotes String?
+  status            PublishStatus       @default(DRAFT)
+  isDemo            Boolean             @default(false)
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+
+  publications ResearchPublication[]
+  patents      Patent[]
+
+  @@index([status, category, year])
+}
+
+model ResearchPublication {
+  id                  String           @id @default(cuid())
+  slug                String           @unique
+  title               String
+  abstract            String
+  authorsText         String
+  journalOrConference String
+  year                Int
+  doiOrUrl            String?
+  impactFactor        String?
+  citationsCount      Int?
+  projectId           String?
+  project             ResearchProject? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  publicDocumentId    String?
+  publicDocument      MediaAsset?      @relation("PublicationPublicDoc", fields: [publicDocumentId], references: [id], onDelete: SetNull)
+  status              PublishStatus    @default(DRAFT)
+  isDemo              Boolean          @default(false)
+  createdAt           DateTime         @default(now())
+  updatedAt           DateTime         @updatedAt
+
+  @@index([status, year])
+}
+
+model Patent {
+  id                    String           @id @default(cuid())
+  slug                  String           @unique
+  title                 String
+  summary               String
+  inventorsText         String
+  applicationNumber     String?
+  patentStatus          String           @default("Filed")
+  filingYear            Int
+  domain                String
+  externalUrl           String?
+  publicDocumentId      String?
+  publicDocument        MediaAsset?      @relation("PatentPublicDoc", fields: [publicDocumentId], references: [id], onDelete: SetNull)
+  confidentialIpDetails String?
+  projectId             String?
+  project               ResearchProject? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  status                PublishStatus    @default(DRAFT)
+  isDemo                Boolean          @default(false)
+  createdAt             DateTime         @default(now())
+  updatedAt             DateTime         @updatedAt
+
+  @@index([status, filingYear])
+}
+
+model Startup {
+  id                  String        @id @default(cuid())
+  slug                String        @unique
+  name                String
+  tagline             String
+  description         String
+  foundersText        String
+  domain              String
+  stage               String
+  foundedYear         Int
+  fundingSummary      String?
+  websiteUrl          String?
+  logoId              String?
+  logo                MediaAsset?   @relation("StartupLogo", fields: [logoId], references: [id], onDelete: SetNull)
+  supportProvidedJson Json          @default("[]")
+  status              PublishStatus @default(DRAFT)
+  isDemo              Boolean       @default(false)
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+
+  @@index([status, foundedYear])
+}
+
+// ─── TRAINING PROGRAMMES & REGISTRATIONS ─────────────────────────────────────
+
+model TrainingProgramme {
+  id                   String        @id @default(cuid())
+  slug                 String        @unique
+  title                String
+  category             String
+  overview             String
+  curriculumJson       Json          @default("[]")
+  duration             String
+  eligibility          String
+  learningOutcomesJson Json          @default("[]")
+  trainerName          String
+  trainerBio           String?
+  scheduleText         String?
+  deliveryMode         String        @default("Hybrid / On-Campus")
+  feesText             String?
+  feesApproved         Boolean       @default(false)
+  registrationDeadline DateTime?
+  enrollmentApproved   Boolean       @default(false)
+  scheduleApproved     Boolean       @default(false)
+  brochureId           String?
+  brochure             MediaAsset?   @relation("ProgrammeBrochure", fields: [brochureId], references: [id], onDelete: SetNull)
+  imageId              String?
+  image                MediaAsset?   @relation("ProgrammeImage", fields: [imageId], references: [id], onDelete: SetNull)
+  displayOrder         Int           @default(0)
+  status               PublishStatus @default(DRAFT)
+  isDemo               Boolean       @default(false)
+  createdAt            DateTime      @default(now())
+  updatedAt            DateTime      @updatedAt
+
+  registrations TrainingRegistration[]
+
+  @@index([status, displayOrder])
+}
+
+model TrainingRegistration {
+  id              String            @id @default(cuid())
+  referenceNumber String            @unique
+  programmeId     String
+  programme       TrainingProgramme @relation(fields: [programmeId], references: [id], onDelete: Restrict)
+  applicantName   String
+  email           String
+  phone           String
+  organization    String
+  qualification   String
+  notes           String?
+  status          ApplicationStatus @default(SUBMITTED)
+  internalNotes   String?
+  reviewedById    String?
+  reviewedBy      User?             @relation("ReviewedRegistrationBy", fields: [reviewedById], references: [id], onDelete: SetNull)
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  @@index([programmeId, status])
+  @@index([email])
+  @@index([createdAt])
+}
+
+// ─── INCUBATION, COLLABORATION & PARTNERS ────────────────────────────────────
+
+model IncubationApplication {
+  id                  String            @id @default(cuid())
+  referenceNumber     String            @unique
+  founderName         String
+  email               String
+  phone               String
+  startupName         String
+  domain              String
+  businessIdea        String
+  stage               String
+  supportRequiredJson Json              @default("[]")
+  pitchDeckAssetId    String?
+  pitchDeckAsset      MediaAsset?       @relation("IncubationPitchDeck", fields: [pitchDeckAssetId], references: [id], onDelete: SetNull)
+  status              ApplicationStatus @default(SUBMITTED)
+  internalNotes       String?
+  reviewedById        String?
+  reviewedBy          User?             @relation("ReviewedIncubationBy", fields: [reviewedById], references: [id], onDelete: SetNull)
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
+
+  @@index([status, createdAt])
+  @@index([email])
+}
+
+model CollaborationEnquiry {
+  id                  String        @id @default(cuid())
+  referenceNumber     String        @unique
+  organizationName    String
+  contactPerson       String
+  businessEmail       String
+  phone               String
+  organizationType    String
+  areaOfCollaboration String
+  requirements        String
+  supportingDocId     String?
+  supportingDoc       MediaAsset?   @relation("CollaborationDoc", fields: [supportingDocId], references: [id], onDelete: SetNull)
+  status              EnquiryStatus @default(NEW)
+  internalNotes       String?
+  reviewedById        String?
+  reviewedBy          User?         @relation("ReviewedCollabBy", fields: [reviewedById], references: [id], onDelete: SetNull)
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+
+  @@index([status, createdAt])
+  @@index([businessEmail])
+}
+
+model Partner {
+  id           String        @id @default(cuid())
+  name         String
+  partnerType  PartnerType
+  description  String
+  websiteUrl   String?
+  logoId       String?
+  logo         MediaAsset?   @relation("PartnerLogo", fields: [logoId], references: [id], onDelete: SetNull)
+  displayOrder Int           @default(0)
+  status       PublishStatus @default(DRAFT)
+  isDemo       Boolean       @default(false)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  @@index([status, partnerType, displayOrder])
+}
+
+// ─── NEWS, EVENTS, GALLERY & CONTACT ─────────────────────────────────────────
+
+model News {
+  id           String        @id @default(cuid())
+  slug         String        @unique
+  title        String
+  category     String
+  summary      String
+  content      String
+  publishedAt  DateTime?
+  coverImageId String?
+  coverImage   MediaAsset?   @relation("NewsCoverImage", fields: [coverImageId], references: [id], onDelete: SetNull)
+  authorName   String?
+  status       PublishStatus @default(DRAFT)
+  isDemo       Boolean       @default(false)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  @@index([status, publishedAt])
+}
+
+model Event {
+  id              String        @id @default(cuid())
+  slug            String        @unique
+  title           String
+  eventType       String
+  description     String
+  venue           String
+  startDate       DateTime
+  endDate         DateTime?
+  registrationUrl String?
+  coverImageId    String?
+  coverImage      MediaAsset?   @relation("EventCoverImage", fields: [coverImageId], references: [id], onDelete: SetNull)
+  isPast          Boolean       @default(false)
+  status          PublishStatus @default(DRAFT)
+  isDemo          Boolean       @default(false)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@index([status, isPast, startDate])
+}
+
+model Gallery {
+  id           String        @id @default(cuid())
+  slug         String        @unique
+  title        String
+  albumName    String
+  category     String
+  caption      String?
+  eventDate    DateTime?
+  mediaAssetId String
+  mediaAsset   MediaAsset    @relation("GalleryMedia", fields: [mediaAssetId], references: [id], onDelete: Restrict)
+  displayOrder Int           @default(0)
+  status       PublishStatus @default(DRAFT)
+  isDemo       Boolean       @default(false)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  @@index([status, albumName, displayOrder])
+}
+
+model ContactEnquiry {
+  id              String        @id @default(cuid())
+  referenceNumber String        @unique
+  name            String
+  email           String
+  phone           String?
+  subject         String
+  department      String?
+  message         String
+  status          EnquiryStatus @default(NEW)
+  internalNotes   String?
+  reviewedById    String?
+  reviewedBy      User?         @relation("ReviewedContactBy", fields: [reviewedById], references: [id], onDelete: SetNull)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@index([status, createdAt])
+  @@index([email])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  userId     String?
+  user       User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action     String
+  entityType String
+  entityId   String?
+  detailsJson Json    @default("{}")
+  ipAddress  String?
+  userAgent  String?
+  createdAt  DateTime @default(now())
+
+  @@index([userId, createdAt])
+  @@index([entityType, createdAt])
+}

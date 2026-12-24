@@ -1,0 +1,33 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Environment files (NEVER commit .env)
+.env
+.env.*
+!.env.example
+
+# Build outputs
+dist/
+build/
+.vite/
+
+# Uploads & Runtime logs
+backend/uploads/public/*
+!backend/uploads/public/.gitkeep
+backend/uploads/private/*
+!backend/uploads/private/.gitkeep
+logs/
+*.log
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Test coverage
+coverage/
+playwright-report/
+test-results/

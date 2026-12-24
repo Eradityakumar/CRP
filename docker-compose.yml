@@ -1,0 +1,54 @@
+version: '3.9'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: crpf_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: crpf_user
+      POSTGRES_PASSWORD: crpf_dev_password_change_me
+      POSTGRES_DB: crpf_db
+    ports:
+      - '5432:5432'
+    volumes:
+      - crpf_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U crpf_user -d crpf_db']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: crpf_backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    env_file:
+      - ./backend/.env
+    environment:
+      DATABASE_URL: postgresql://crpf_user:crpf_dev_password_change_me@postgres:5432/crpf_db?schema=public
+      PORT: 5001
+    ports:
+      - '5001:5001'
+    volumes:
+      - crpf_uploads:/app/uploads
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: crpf_frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - '8080:80'
+
+volumes:
+  crpf_pgdata:
+  crpf_uploads:
