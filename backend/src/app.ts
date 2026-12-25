@@ -70,6 +70,7 @@ export function createApp() {
       vercel: env.IS_VERCEL,
       node: process.version,
       hasDatabaseUrl: Boolean(env.DATABASE_URL),
+      dbSource: env.DB_SOURCE,
       timestamp: new Date().toISOString(),
     });
   });
@@ -90,11 +91,23 @@ export function createApp() {
 
     try {
       await prisma.$queryRaw`SELECT 1`;
+      let schemaReady = true;
+      let publishedVerticals: number | null = null;
+      try {
+        publishedVerticals = await prisma.innovationVertical.count({
+          where: { status: 'PUBLISHED' },
+        });
+      } catch {
+        schemaReady = false;
+      }
       res.json({
         success: true,
         service: 'crpf-api',
         environment: env.NODE_ENV,
         database: 'connected',
+        dbSource: env.DB_SOURCE,
+        schemaReady,
+        publishedVerticals,
         missingEnv: env.MISSING_RUNTIME_ENV,
         timestamp: new Date().toISOString(),
       });
@@ -115,10 +128,13 @@ export function createApp() {
   // PostgreSQL-backed HTTP-only session store (guarded cleanly when DB env is unconfigured)
   if (env.DATABASE_URL) {
     const PgSessionStore = connectPgSimple(session);
+    const isLocalDb =
+      env.DATABASE_URL.includes('localhost') || env.DATABASE_URL.includes('127.0.0.1');
     const pgPool =
       global.__pgPool ||
       new pg.Pool({
         connectionString: env.DATABASE_URL,
+        ssl: isLocalDb ? undefined : { rejectUnauthorized: false },
         max: env.IS_VERCEL ? 2 : 10,
         idleTimeoutMillis: 10000,
         connectionTimeoutMillis: 8000,

@@ -8,7 +8,8 @@ declare global {
 export function getPrisma(): PrismaClient {
   if (!global.__prisma) {
     global.__prisma = new PrismaClient({
-      log: env.IS_PROD ? ['error', 'warn'] : ['error', 'warn'],
+      datasources: env.DATABASE_URL ? { db: { url: env.DATABASE_URL } } : undefined,
+      log: ['error', 'warn'],
     });
   }
   return global.__prisma;

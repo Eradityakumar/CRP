@@ -4,6 +4,27 @@ import { z } from 'zod';
 
 dotenv.config();
 
+const resolvedDbSource = process.env.DATABASE_URL
+  ? 'DATABASE_URL'
+  : process.env.POSTGRES_PRISMA_URL
+    ? 'POSTGRES_PRISMA_URL'
+    : process.env.POSTGRES_URL
+      ? 'POSTGRES_URL'
+      : process.env.POSTGRES_URL_NON_POOLING
+        ? 'POSTGRES_URL_NON_POOLING'
+        : 'none';
+
+const resolvedDatabaseUrl =
+  process.env.DATABASE_URL ||
+  process.env.POSTGRES_PRISMA_URL ||
+  process.env.POSTGRES_URL ||
+  process.env.POSTGRES_URL_NON_POOLING ||
+  '';
+
+if (resolvedDatabaseUrl && !process.env.DATABASE_URL) {
+  process.env.DATABASE_URL = resolvedDatabaseUrl;
+}
+
 const isVercel = process.env.VERCEL === '1';
 
 const emptyToUndef = (val: unknown) =>
@@ -103,6 +124,7 @@ const configuredCorsOrigins = raw.CORS_ORIGIN.split(',')
 
 export const env = {
   ...raw,
+  DB_SOURCE: resolvedDbSource,
   PUBLIC_BASE_URL:
     process.env.PUBLIC_BASE_URL ||
     (vercelHost ? `https://${vercelHost}` : raw.PUBLIC_BASE_URL),
