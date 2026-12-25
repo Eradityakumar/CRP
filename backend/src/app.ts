@@ -63,7 +63,17 @@ export function createApp() {
   app.use(express.json({ limit: '2mb' }));
   app.use(express.urlencoded({ extended: true, limit: '2mb' }));
 
-  // Health & DB readiness check (mounted before rate-limiting and PostgreSQL session store)
+  // Bare runtime ping & DB readiness checks (mounted before rate-limiting and session middleware)
+  app.get('/api/ping', (_req, res) => {
+    res.json({
+      ok: true,
+      vercel: env.IS_VERCEL,
+      node: process.version,
+      hasDatabaseUrl: Boolean(env.DATABASE_URL),
+      timestamp: new Date().toISOString(),
+    });
+  });
+
   app.get('/api/health', async (_req, res) => {
     if (!env.DATABASE_URL) {
       res.status(503).json({
@@ -166,3 +176,25 @@ export function createApp() {
 
   return app;
 }
+
+const lazyDefaultApp = express();
+let cachedDefaultApp: express.Express | null = null;
+
+lazyDefaultApp.use((req, res, next) => {
+  try {
+    if (!cachedDefaultApp) {
+      cachedDefaultApp = createApp();
+    }
+    cachedDefaultApp(req, res, next);
+  } catch (err) {
+    const error = err instanceof Error ? err : new Error(String(err));
+    res.status(503).json({
+      success: false,
+      code: 'BACKEND_BOOT_ERROR',
+      error: { name: error.name, message: error.message },
+      timestamp: new Date().toISOString(),
+    });
+  }
+});
+
+export default lazyDefaultApp;
