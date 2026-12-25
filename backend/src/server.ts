@@ -17,6 +17,16 @@ async function ensureApp(): Promise<express.Express> {
   return initPromise;
 }
 
+app.get('/api/ping', (_req, res) => {
+  res.json({
+    ok: true,
+    vercel: process.env.VERCEL === '1',
+    node: process.version,
+    hasDatabaseUrl: Boolean(process.env.DATABASE_URL),
+    timestamp: new Date().toISOString(),
+  });
+});
+
 app.use(async (req, res, next) => {
   try {
     const innerApp = await ensureApp();

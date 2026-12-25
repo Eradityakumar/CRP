@@ -62,38 +62,8 @@ export function createApp() {
   app.use(cookieParser());
   app.use(express.json({ limit: '2mb' }));
   app.use(express.urlencoded({ extended: true, limit: '2mb' }));
-  app.use('/api', apiRateLimiter);
 
-  // PostgreSQL-backed HTTP-only session store (guarded cleanly when DB env is unconfigured)
-  if (env.DATABASE_URL) {
-    const PgSessionStore = connectPgSimple(session);
-    const pgPool = global.__pgPool || new pg.Pool({ connectionString: env.DATABASE_URL });
-    global.__pgPool = pgPool;
-
-    app.use(
-      session({
-        store: new PgSessionStore({
-          pool: pgPool,
-          tableName: 'user_sessions',
-          createTableIfMissing: !env.IS_VERCEL,
-          pruneSessionInterval: env.IS_VERCEL ? false : 900,
-        }),
-        name: env.SESSION_COOKIE_NAME,
-        secret: env.SESSION_SECRET,
-        resave: false,
-        saveUninitialized: false,
-        rolling: true,
-        cookie: {
-          httpOnly: true,
-          secure: env.IS_PROD,
-          sameSite: 'lax',
-          maxAge: env.SESSION_MAX_AGE_MS,
-        },
-      })
-    );
-  }
-
-  // Health & DB readiness check (reports missing Vercel env vars or migration status clearly)
+  // Health & DB readiness check (mounted before rate-limiting and PostgreSQL session store)
   app.get('/api/health', async (_req, res) => {
     if (!env.DATABASE_URL) {
       res.status(503).json({
@@ -129,6 +99,49 @@ export function createApp() {
       });
     }
   });
+
+  app.use('/api', apiRateLimiter);
+
+  // PostgreSQL-backed HTTP-only session store (guarded cleanly when DB env is unconfigured)
+  if (env.DATABASE_URL) {
+    const PgSessionStore = connectPgSimple(session);
+    const pgPool =
+      global.__pgPool ||
+      new pg.Pool({
+        connectionString: env.DATABASE_URL,
+        max: env.IS_VERCEL ? 2 : 10,
+        idleTimeoutMillis: 10000,
+        connectionTimeoutMillis: 8000,
+      });
+    if (!global.__pgPool) {
+      pgPool.on('error', (err) => {
+        console.error('PostgreSQL session pool error:', err.message);
+      });
+      global.__pgPool = pgPool;
+    }
+
+    app.use(
+      session({
+        store: new PgSessionStore({
+          pool: pgPool,
+          tableName: 'user_sessions',
+          createTableIfMissing: !env.IS_VERCEL,
+          pruneSessionInterval: env.IS_VERCEL ? false : 900,
+        }),
+        name: env.SESSION_COOKIE_NAME,
+        secret: env.SESSION_SECRET,
+        resave: false,
+        saveUninitialized: false,
+        rolling: true,
+        cookie: {
+          httpOnly: true,
+          secure: env.IS_PROD,
+          sameSite: 'lax',
+          maxAge: env.SESSION_MAX_AGE_MS,
+        },
+      })
+    );
+  }
 
   app.use('/api', (req, res, next) => {
     if (!env.DATABASE_URL) {
