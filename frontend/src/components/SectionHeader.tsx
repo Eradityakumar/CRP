@@ -45,13 +45,13 @@ export function SectionHeader({
 
     const ctx = gsap.context(() => {
       const rect = el.getBoundingClientRect();
-      const initiallyVisible = rect.top < window.innerHeight * 0.88;
+      const initiallyVisible = rect.top < window.innerHeight * 1.12;
 
       if (initiallyVisible) {
         gsap.fromTo(
           words,
-          { yPercent: 85, opacity: 0 },
-          { yPercent: 0, opacity: 1, stagger: 0.04, duration: 0.5, ease: 'power3.out', clearProps: 'transform,opacity' }
+          { yPercent: 45, opacity: 0.4 },
+          { yPercent: 0, opacity: 1, stagger: 0.03, duration: 0.4, ease: 'power3.out', clearProps: 'transform,opacity' }
         );
         return;
       }
@@ -59,21 +59,21 @@ export function SectionHeader({
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: el,
-          start: 'top 98%',
-          end: 'top 72%',
-          scrub: 0.3,
+          start: 'top 100%',
+          end: 'top 80%',
+          scrub: 0.25,
           invalidateOnRefresh: true,
         },
       });
 
       if (meta.length) {
-        tl.fromTo(meta, { y: 24, opacity: 0.15 }, { y: 0, opacity: 1, stagger: 0.08, ease: 'power2.out' }, 0);
+        tl.fromTo(meta, { y: 16, opacity: 0.45 }, { y: 0, opacity: 1, stagger: 0.06, ease: 'power2.out' }, 0);
       }
       if (words.length) {
-        tl.fromTo(words, { yPercent: 95, opacity: 0.1 }, { yPercent: 0, opacity: 1, stagger: 0.045, ease: 'power3.out' }, 0.05);
+        tl.fromTo(words, { yPercent: 45, opacity: 0.4 }, { yPercent: 0, opacity: 1, stagger: 0.035, ease: 'power3.out' }, 0.04);
       }
       if (rule.length) {
-        tl.fromTo(rule, { scaleX: 0 }, { scaleX: 1, ease: 'power2.out' }, 0.12);
+        tl.fromTo(rule, { scaleX: 0 }, { scaleX: 1, ease: 'power2.out' }, 0.1);
       }
     }, el);
 

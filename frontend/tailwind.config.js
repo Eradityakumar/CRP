@@ -4,105 +4,96 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Mocha & Champagne Quiet-Luxury Identity
+        // Azure Blue Luxury Research & Innovation Identity
         midnight: {
-          DEFAULT: '#241C18',
-          elevated: '#2E231E',
-        },
-        mocha: {
-          DEFAULT: '#241C18',
-          deep: '#191310',
-          card: '#2D231E',
-        },
-        espresso: {
-          DEFAULT: '#604536',
-          light: '#7A5B49',
-        },
-        amethyst: {
-          DEFAULT: '#604536',
-          deep: '#2E231E',
-          card: '#2D231E',
-          soft: '#7A5B49',
+          DEFAULT: '#073B70',
+          elevated: '#084888',
+          deep: '#042447',
         },
         sapphire: {
-          DEFAULT: '#604536',
-          deep: '#2A201B',
-          card: '#2D231E',
-          soft: '#7A5B49',
+          DEFAULT: '#0068BE',
+          deep: '#05305E',
+          card: '#084684',
+          soft: '#0E79D4',
+        },
+        royal: {
+          DEFAULT: '#0068BE',
+          dark: '#073B70',
+          light: '#279AF1',
         },
         electric: {
-          DEFAULT: '#C5A572',
-          glow: '#DECDB9',
-          dark: '#604536',
+          DEFAULT: '#279AF1',
+          glow: '#9DD8FF',
+          dark: '#0068BE',
         },
         prism: {
-          DEFAULT: '#A78B71',
-          glow: '#DECDB9',
-          dark: '#604536',
+          DEFAULT: '#0068BE',
+          glow: '#279AF1',
+          dark: '#073B70',
         },
         platinum: {
-          DEFAULT: '#DECDB9',
-          muted: '#A78B71',
-          light: '#F1E6D8',
+          DEFAULT: '#9DD8FF',
+          muted: '#5D8FB8',
+          light: '#CFEBFD',
         },
         ice: {
-          DEFAULT: '#FAF6EF',
+          DEFAULT: '#F0F9FF',
           card: '#FFFFFF',
-          alt: '#F2EAE0',
-          border: '#E2D5C5',
+          alt: '#E1F3FF',
+          border: '#BCE2FB',
         },
 
-        // Semantic aliases across public subpages & Admin portal
-        forest: {
-          DEFAULT: '#241C18',
-          secondary: '#604536',
-          deep: '#191310',
-        },
-        ivory: {
-          DEFAULT: '#FAF6EF',
-          card: '#FFFFFF',
-          alt: '#F2EAE0',
-        },
-        sage: {
-          DEFAULT: '#EFE6D9',
-          border: '#E2D5C5',
-        },
-        champagne: {
-          DEFAULT: '#DECDB9',
-          dark: '#604536',
-          light: '#F4EAE0',
-        },
-        emerald: {
-          muted: '#604536',
-          deep: '#241C18',
-          soft: '#C5A572',
-        },
+        // Semantic compatibility mappings across public subpages & Admin portal
         navy: {
-          DEFAULT: '#241C18',
-          dark: '#191310',
-          light: '#604536',
+          DEFAULT: '#073B70',
+          dark: '#042447',
+          light: '#0068BE',
         },
         teal: {
-          DEFAULT: '#A78B71',
-          dark: '#604536',
-          light: '#DECDB9',
+          DEFAULT: '#0068BE',
+          dark: '#073B70',
+          light: '#9DD8FF',
         },
         gold: {
-          DEFAULT: '#C5A572',
-          dark: '#604536',
-          light: '#DECDB9',
+          DEFAULT: '#279AF1',
+          dark: '#0068BE',
+          light: '#9DD8FF',
+        },
+        forest: {
+          DEFAULT: '#073B70',
+          secondary: '#0068BE',
+          deep: '#042447',
+        },
+        ivory: {
+          DEFAULT: '#F0F9FF',
+          card: '#FFFFFF',
+          alt: '#E1F3FF',
+        },
+        sage: {
+          DEFAULT: '#E0F2FE',
+          border: '#BCE2FB',
+        },
+        champagne: {
+          DEFAULT: '#9DD8FF',
+          dark: '#0068BE',
+          light: '#CFEBFD',
+        },
+        emerald: {
+          muted: '#0068BE',
+          deep: '#073B70',
+          soft: '#279AF1',
         },
         surface: {
-          DEFAULT: '#FAF6EF',
+          DEFAULT: '#F0F9FF',
           card: '#FFFFFF',
-          alt: '#F2EAE0',
-          blue: '#EFE6D9',
+          alt: '#E1F3FF',
+          blue: '#E0F2FE',
         },
         ink: {
-          DEFAULT: '#241C18',
-          muted: '#604536',
+          DEFAULT: '#073B70',
+          muted: '#2E5B88',
         },
-        hairline: '#E2D5C5',
+        hairline: '#BCE2FB',
       },
       fontFamily: {
         display: ['"Cormorant Garamond"', 'Georgia', 'serif'],
@@ -110,9 +101,9 @@ export default {
         sans: ['"Manrope"', 'system-ui', 'sans-serif'],
       },
       boxShadow: {
-        editorial: '0 6px 26px rgba(36, 28, 24, 0.06), 0 1px 4px rgba(96, 69, 54, 0.08)',
-        'editorial-lg': '0 22px 54px rgba(25, 19, 16, 0.34), 0 0 0 1px rgba(222, 205, 185, 0.18)',
-        'electric-glow': '0 0 36px rgba(197, 165, 114, 0.28), 0 12px 32px rgba(36, 28, 24, 0.32)',
+        editorial: '0 8px 28px rgba(7, 59, 112, 0.08), 0 1px 4px rgba(0, 104, 190, 0.1)',
+        'editorial-lg': '0 22px 54px rgba(4, 36, 71, 0.42), 0 0 0 1px rgba(157, 216, 255, 0.24)',
+        'electric-glow': '0 0 38px rgba(39, 154, 241, 0.3), 0 12px 32px rgba(7, 59, 112, 0.42)',
       },
     },
   },

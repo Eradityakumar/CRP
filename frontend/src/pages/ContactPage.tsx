@@ -74,7 +74,7 @@ export function ContactPage() {
         description="Reach out to our Directorate, Industry Partnerships desk, Startup Incubation cell, or Capacity Building team."
       />
 
-      <section className="bg-ivory py-16">
+      <section data-theme="ivory" className="bg-ivory py-16 text-midnight">
         <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
           {/* Verified Campus & Department Swiss Ledger */}
           <div className="space-y-6 lg:col-span-5">

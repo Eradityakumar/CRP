@@ -141,14 +141,14 @@ export function InnovationEcosystem({ verticals }: { verticals: InnovationVertic
               >
                 <defs>
                   <radialGradient id="hub-core-grad" cx="50%" cy="50%" r="50%">
-                    <stop offset="0%" stopColor="#C5A572" stopOpacity="0.62" />
-                    <stop offset="55%" stopColor="#A78B71" stopOpacity="0.26" />
-                    <stop offset="100%" stopColor="#241C18" stopOpacity="0.06" />
+                    <stop offset="0%" stopColor="#279AF1" stopOpacity="0.65" />
+                    <stop offset="55%" stopColor="#0068BE" stopOpacity="0.32" />
+                    <stop offset="100%" stopColor="#073B70" stopOpacity="0.08" />
                   </radialGradient>
                   <linearGradient id="hub-active-beam" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="#DECDB9" />
-                    <stop offset="50%" stopColor="#FAF6EF" />
-                    <stop offset="100%" stopColor="#C5A572" />
+                    <stop offset="0%" stopColor="#9DD8FF" />
+                    <stop offset="50%" stopColor="#F0F9FF" />
+                    <stop offset="100%" stopColor="#279AF1" />
                   </linearGradient>
                 </defs>
 
@@ -158,8 +158,8 @@ export function InnovationEcosystem({ verticals }: { verticals: InnovationVertic
                   cy="250"
                   r="198"
                   fill="none"
-                  stroke="#DECDB9"
-                  strokeOpacity="0.2"
+                  stroke="#9DD8FF"
+                  strokeOpacity="0.26"
                   strokeDasharray="6 8"
                   className="crpf-ring-spin-slow"
                 />
@@ -168,8 +168,8 @@ export function InnovationEcosystem({ verticals }: { verticals: InnovationVertic
                   cy="250"
                   r="128"
                   fill="none"
-                  stroke="#C5A572"
-                  strokeOpacity="0.38"
+                  stroke="#279AF1"
+                  strokeOpacity="0.48"
                   strokeDasharray="12 6"
                   className="crpf-ring-spin-reverse"
                 />
@@ -186,8 +186,8 @@ export function InnovationEcosystem({ verticals }: { verticals: InnovationVertic
                         y1="250"
                         x2={pt.x}
                         y2={pt.y}
-                        stroke={isActive ? 'url(#hub-active-beam)' : '#DECDB9'}
-                        strokeOpacity={isActive ? 0.48 : 0.2}
+                        stroke={isActive ? 'url(#hub-active-beam)' : '#9DD8FF'}
+                        strokeOpacity={isActive ? 0.56 : 0.24}
                         strokeWidth={isActive ? 3 : 1.15}
                       />
                       {isActive && (
@@ -201,15 +201,15 @@ export function InnovationEcosystem({ verticals }: { verticals: InnovationVertic
                             strokeWidth="2.4"
                             className="crpf-conduit-flow"
                           />
-                          <circle r="4.5" fill="#FAF6EF" fillOpacity="0.9">
+                          <circle r="4.5" fill="#F0F9FF" fillOpacity="0.95">
                             <animateMotion
                               dur="2.4s"
                               repeatCount="indefinite"
                               path={`M 300 250 L ${pt.x} ${pt.y}`}
                             />
                           </circle>
-                          <circle cx={pt.x} cy={pt.y} r="36" fill="#C5A572" fillOpacity="0.16" />
-                          <circle cx={pt.x} cy={pt.y} r="22" fill="#DECDB9" fillOpacity="0.24" />
+                          <circle cx={pt.x} cy={pt.y} r="36" fill="#279AF1" fillOpacity="0.2" />
+                          <circle cx={pt.x} cy={pt.y} r="22" fill="#9DD8FF" fillOpacity="0.26" />
                         </>
                       )}
                     </g>

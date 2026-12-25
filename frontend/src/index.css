@@ -3,36 +3,43 @@
 @tailwind utilities;
 
 :root {
-  /* Mocha & Champagne Quiet-Luxury Identity */
-  --crpf-midnight: #241C18;
-  --crpf-deep-sapphire: #604536;
-  --crpf-electric-blue: #C5A572;
-  --crpf-electric-glow: #DECDB9;
-  --crpf-prism: #A78B71;
-  --crpf-prism-glow: #DECDB9;
-  --crpf-platinum: #DECDB9;
-  --crpf-ice: #FAF6EF;
+  /* Azure Blue Research & Innovation Visual Identity */
+  --crpf-midnight: #073B70;
+  --crpf-deep-sapphire: #0068BE;
+  --crpf-royal-blue: #279AF1;
+  --crpf-electric-blue: #279AF1;
+  --crpf-electric-glow: #9DD8FF;
+  --crpf-prism: #0068BE;
+  --crpf-prism-glow: #279AF1;
+  --crpf-platinum: #9DD8FF;
+  --crpf-ice: #F0F9FF;
   --crpf-white: #FFFFFF;
-  --crpf-border-light: #E2D5C5;
+  --crpf-border-light: #BCE2FB;
 
   /* RGB Channels */
-  --crpf-midnight-rgb: 36 28 24;
-  --crpf-deep-sapphire-rgb: 96 69 54;
-  --crpf-electric-rgb: 197 165 114;
-  --crpf-prism-rgb: 167 139 113;
-  --crpf-platinum-rgb: 222 205 185;
-  --crpf-ice-rgb: 250 246 239;
+  --crpf-midnight-rgb: 7 59 112;
+  --crpf-deep-sapphire-rgb: 0 104 190;
+  --crpf-royal-rgb: 39 154 241;
+  --crpf-electric-rgb: 39 154 241;
+  --crpf-prism-rgb: 0 104 190;
+  --crpf-platinum-rgb: 157 216 255;
+  --crpf-ice-rgb: 240 249 255;
 
-  /* Compatibility mappings for shared/admin UI */
-  --crpf-ivory: #FAF6EF;
+  /* Semantic compatibility mappings for shared/admin UI & Recharts */
+  --crpf-ivory: #F0F9FF;
   --crpf-card: #FFFFFF;
-  --crpf-heading: #241C18;
-  --crpf-body: #604536;
-  --crpf-border: #E2D5C5;
-  --crpf-champagne-dark: #604536;
-  --crpf-champagne: #C5A572;
-  --crpf-emerald: #604536;
-  --crpf-midnight-sapphire: #604536;
+  --crpf-heading: #073B70;
+  --crpf-body: #2E5B88;
+  --crpf-body-text: #2E5B88;
+  --crpf-border: #BCE2FB;
+  --crpf-border-colour: #BCE2FB;
+  --crpf-champagne-dark: #0068BE;
+  --crpf-champagne: #279AF1;
+  --crpf-champagne-gold: #0068BE;
+  --crpf-emerald: #0068BE;
+  --crpf-midnight-sapphire: #073B70;
+  --crpf-secondary-sapphire: #0068BE;
+  --crpf-royal-slate-blue: #279AF1;
 }
 
 @property --crpf-angle {
@@ -236,7 +243,7 @@
   border: 1.5px solid var(--crpf-electric-blue);
 }
 
-/* Metallic textures, subtle grain & Royal Amethyst violet aurora */
+/* Metallic textures, subtle grain & Deep Azure aurora */
 .crpf-grain-texture {
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");
   mix-blend-mode: soft-light;
@@ -244,43 +251,43 @@
 
 .bg-sapphire-aurora {
   background:
-    radial-gradient(ellipse 68% 54% at 16% 18%, rgba(197, 165, 114, 0.2), transparent 65%),
-    radial-gradient(ellipse 58% 48% at 86% 74%, rgba(167, 139, 113, 0.18), transparent 68%),
-    radial-gradient(ellipse 46% 42% at 50% 50%, rgba(96, 69, 54, 0.52), transparent 74%),
-    linear-gradient(155deg, #241C18 0%, #31241D 48%, #1C1512 100%);
+    radial-gradient(ellipse 68% 54% at 16% 18%, rgba(39, 154, 241, 0.24), transparent 65%),
+    radial-gradient(ellipse 58% 48% at 86% 74%, rgba(157, 216, 255, 0.2), transparent 68%),
+    radial-gradient(ellipse 46% 42% at 50% 50%, rgba(0, 104, 190, 0.56), transparent 74%),
+    linear-gradient(155deg, #073B70 0%, #062F5B 48%, #042447 100%);
   background-size: 145% 145%;
   animation: crpf-aurora-shift 18s ease-in-out infinite;
 }
 
 .bg-cyber-grid-dark {
   background-image:
-    linear-gradient(to right, rgba(222, 205, 185, 0.06) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(197, 165, 114, 0.06) 1px, transparent 1px);
+    linear-gradient(to right, rgba(157, 216, 255, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(39, 154, 241, 0.08) 1px, transparent 1px);
   background-size: 52px 52px;
 }
 
 .bg-cyber-grid-light {
   background-image:
-    linear-gradient(to right, rgba(96, 69, 54, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(167, 139, 113, 0.05) 1px, transparent 1px);
+    linear-gradient(to right, rgba(7, 59, 112, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 104, 190, 0.055) 1px, transparent 1px);
   background-size: 52px 52px;
 }
 
 .bg-ivory-sage-gradient {
-  background: linear-gradient(135deg, #FAF6EF 0%, #F4ECE2 52%, #EFE3D3 100%);
+  background: linear-gradient(135deg, #F0F9FF 0%, #E1F3FF 52%, #CFEBFD 100%);
 }
 
 .bg-blueprint-grid {
   background-image:
-    linear-gradient(to right, rgba(96, 69, 54, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(96, 69, 54, 0.045) 1px, transparent 1px);
+    linear-gradient(to right, rgba(7, 59, 112, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(7, 59, 112, 0.055) 1px, transparent 1px);
   background-size: 48px 48px;
 }
 
 .bg-blueprint-grid-dark {
   background-image:
-    linear-gradient(to right, rgba(197, 165, 114, 0.1) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(222, 205, 185, 0.08) 1px, transparent 1px);
+    linear-gradient(to right, rgba(39, 154, 241, 0.12) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(157, 216, 255, 0.1) 1px, transparent 1px);
   background-size: 48px 48px;
 }
 
@@ -311,10 +318,10 @@
   animation: crpf-spin-slow 34s linear infinite reverse;
 }
 
-/* Luminous Warm Champagne & Metallic Gold Shimmer Text */
+/* Luminous Royal Azure, Bright Azure & Sky Blue Shimmer Text */
 .crpf-text-electric-shimmer,
 .crpf-text-shimmer-gold-light {
-  background: linear-gradient(110deg, #DECDB9 0%, #FAF6EF 42%, #C5A572 74%, #A78B71 100%);
+  background: linear-gradient(110deg, #9DD8FF 0%, #F0F9FF 40%, #279AF1 74%, #9DD8FF 100%);
   background-size: 220% auto;
   -webkit-background-clip: text;
   background-clip: text;
@@ -324,7 +331,7 @@
 
 .crpf-text-shimmer-gold,
 .crpf-text-shimmer-teal {
-  background: linear-gradient(110deg, #241C18 0%, #604536 46%, #A78B71 80%, #241C18 100%);
+  background: linear-gradient(110deg, #073B70 0%, #0068BE 46%, #279AF1 80%, #073B70 100%);
   background-size: 220% auto;
   -webkit-background-clip: text;
   background-clip: text;
@@ -333,7 +340,7 @@
 }
 
 .crpf-text-shimmer-emerald-light {
-  background: linear-gradient(110deg, #DECDB9 0%, #FAF6EF 50%, #C5A572 92%);
+  background: linear-gradient(110deg, #9DD8FF 0%, #F0F9FF 48%, #279AF1 92%);
   background-size: 220% auto;
   -webkit-background-clip: text;
   background-clip: text;
@@ -341,26 +348,26 @@
   animation: crpf-gradient-flow 7s ease-in-out infinite;
 }
 
-/* ── FLOATING TRANSLUCENT CHAMPAGNE PILL NAVIGATION ── */
+/* ── FLOATING AZURE-TINTED TRANSLUCENT GLASS NAVIGATION ── */
 .crpf-floating-nav {
-  background: linear-gradient(135deg, rgba(250, 246, 239, 0.84) 0%, rgba(222, 205, 185, 0.78) 100%);
-  border: 1px solid rgba(197, 165, 114, 0.45);
-  box-shadow: 0 12px 36px rgba(36, 28, 24, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.65);
-  backdrop-filter: blur(22px) saturate(155%);
-  -webkit-backdrop-filter: blur(22px) saturate(155%);
+  background: linear-gradient(135deg, rgba(7, 59, 112, 0.82) 0%, rgba(0, 104, 190, 0.72) 100%);
+  border: 1px solid rgba(157, 216, 255, 0.36);
+  box-shadow: 0 12px 36px rgba(4, 36, 71, 0.36), inset 0 1px 0 rgba(240, 249, 255, 0.24);
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
   transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .crpf-floating-nav[data-scrolled='true'] {
-  background: linear-gradient(135deg, rgba(250, 246, 239, 0.92) 0%, rgba(222, 205, 185, 0.88) 100%);
-  border-color: rgba(197, 165, 114, 0.72);
-  box-shadow: 0 16px 44px rgba(36, 28, 24, 0.28), 0 0 24px rgba(197, 165, 114, 0.18);
+  background: linear-gradient(135deg, rgba(7, 59, 112, 0.9) 0%, rgba(0, 104, 190, 0.82) 100%);
+  border-color: rgba(157, 216, 255, 0.52);
+  box-shadow: 0 16px 44px rgba(4, 36, 71, 0.44), 0 0 26px rgba(39, 154, 241, 0.22);
 }
 
 .crpf-floating-nav[data-nav-theme='ivory'] {
-  background: linear-gradient(135deg, rgba(255, 253, 248, 0.95) 0%, rgba(239, 228, 214, 0.92) 100%);
-  border-color: rgba(167, 139, 113, 0.65);
-  box-shadow: 0 16px 40px -12px rgba(36, 28, 24, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  background: linear-gradient(135deg, rgba(7, 59, 112, 0.92) 0%, rgba(0, 104, 190, 0.86) 100%);
+  border-color: rgba(157, 216, 255, 0.48);
+  box-shadow: 0 16px 40px -12px rgba(7, 59, 112, 0.36), inset 0 1px 0 rgba(240, 249, 255, 0.26);
 }
 
 .crpf-nav-item {
@@ -370,8 +377,8 @@
 }
 
 .crpf-nav-item:hover {
-  background: rgba(197, 165, 114, 0.2);
-  box-shadow: inset 0 0 0 1px rgba(167, 139, 113, 0.36);
+  background: rgba(39, 154, 241, 0.24);
+  box-shadow: inset 0 0 0 1px rgba(157, 216, 255, 0.36);
 }
 
 .crpf-nav-item::after {
@@ -382,7 +389,7 @@
   width: 0;
   height: 1.5px;
   border-radius: 9999px;
-  background: linear-gradient(90deg, #604536, #C5A572);
+  background: linear-gradient(90deg, #9DD8FF, #279AF1);
   transform: translateX(-50%);
   transition: width 0.26s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -395,11 +402,11 @@
 
 .crpf-nav-item[data-active='true'],
 .crpf-nav-item[aria-current='page'] {
-  background: rgba(197, 165, 114, 0.26);
-  color: #241C18;
+  background: rgba(39, 154, 241, 0.32);
+  color: #F0F9FF;
 }
 
-/* ── DYNAMIC FROSTED-GLASS CTA BUTTONS WITH ROTATING CHAMPAGNE BORDERS ── */
+/* ── LIQUID-GLASS CTA BUTTONS WITH ROTATING ILLUMINATED AZURE BORDERS ── */
 @layer components {
   .crpf-cta-btn {
     --cta-x: 50%;
@@ -430,11 +437,11 @@
   padding: 1.5px;
   background: conic-gradient(
     from var(--crpf-angle),
-    #DECDB9 0deg,
-    #FAF6EF 52deg,
-    #C5A572 118deg,
-    rgba(167, 139, 113, 0.22) 215deg,
-    #C5A572 360deg
+    #9DD8FF 0deg,
+    #F0F9FF 52deg,
+    #279AF1 118deg,
+    rgba(0, 104, 190, 0.28) 215deg,
+    #279AF1 360deg
   );
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
@@ -456,7 +463,7 @@
   background: linear-gradient(
     110deg,
     transparent 0%,
-    rgba(250, 246, 239, 0.38) 50%,
+    rgba(240, 249, 255, 0.45) 50%,
     transparent 100%
   );
   transform: skewX(-22deg);
@@ -474,8 +481,8 @@
   opacity: var(--cta-spot, 0);
   background: radial-gradient(
     140px circle at var(--cta-x, 50%) var(--cta-y, 50%),
-    rgba(250, 246, 239, 0.32),
-    rgba(222, 205, 185, 0.16) 45%,
+    rgba(240, 249, 255, 0.36),
+    rgba(39, 154, 241, 0.2) 45%,
     transparent 74%
   );
   transition: opacity 0.22s ease;
@@ -487,8 +494,8 @@
   border-radius: 9999px 9999px 50% 50%;
   background: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.24) 0%,
-    rgba(255, 255, 255, 0.02) 100%
+    rgba(255, 255, 255, 0.28) 0%,
+    rgba(255, 255, 255, 0.03) 100%
   );
   pointer-events: none;
   z-index: 1;
@@ -514,76 +521,76 @@
 
 .crpf-cta-gold,
 .crpf-cta-electric {
-  background: linear-gradient(135deg, rgba(36, 28, 24, 0.92) 0%, rgba(96, 69, 54, 0.92) 65%, rgba(167, 139, 113, 0.85) 100%);
-  color: #FAF6EF;
-  backdrop-filter: blur(20px) saturate(160%);
-  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  background: linear-gradient(135deg, rgba(7, 59, 112, 0.94) 0%, rgba(0, 104, 190, 0.9) 58%, rgba(39, 154, 241, 0.78) 100%);
+  color: #F0F9FF;
+  backdrop-filter: blur(20px) saturate(165%);
+  -webkit-backdrop-filter: blur(20px) saturate(165%);
   box-shadow:
-    0 10px 28px rgba(36, 28, 24, 0.34),
-    0 4px 16px rgba(197, 165, 114, 0.22),
-    inset 0 1px 1px rgba(250, 246, 239, 0.36);
+    0 10px 28px rgba(7, 59, 112, 0.38),
+    0 4px 16px rgba(39, 154, 241, 0.28),
+    inset 0 1px 1px rgba(240, 249, 255, 0.44);
 }
 
 .crpf-cta-gold:hover,
 .crpf-cta-electric:hover {
   box-shadow:
-    0 16px 38px rgba(36, 28, 24, 0.44),
-    0 8px 24px rgba(197, 165, 114, 0.32),
-    inset 0 1px 1px rgba(250, 246, 239, 0.48);
+    0 16px 38px rgba(7, 59, 112, 0.46),
+    0 8px 24px rgba(39, 154, 241, 0.4),
+    inset 0 1px 1px rgba(240, 249, 255, 0.56);
 }
 
 .crpf-cta-navy,
 .crpf-cta-forest,
 .crpf-cta-sapphire {
-  background: linear-gradient(135deg, rgba(36, 28, 24, 0.92) 0%, rgba(25, 19, 16, 0.96) 100%);
-  color: #FAF6EF;
-  backdrop-filter: blur(18px) saturate(150%);
-  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  background: linear-gradient(135deg, rgba(0, 104, 190, 0.94) 0%, rgba(7, 59, 112, 0.96) 100%);
+  color: #F0F9FF;
+  backdrop-filter: blur(18px) saturate(155%);
+  -webkit-backdrop-filter: blur(18px) saturate(155%);
   box-shadow:
-    0 10px 28px rgba(36, 28, 24, 0.32),
-    inset 0 1px 1px rgba(222, 205, 185, 0.28);
+    0 10px 28px rgba(7, 59, 112, 0.34),
+    inset 0 1px 1px rgba(157, 216, 255, 0.36);
 }
 
 .crpf-cta-navy:hover,
 .crpf-cta-forest:hover {
-  background: linear-gradient(135deg, rgba(96, 69, 54, 0.94) 0%, rgba(36, 28, 24, 0.96) 100%);
+  background: linear-gradient(135deg, rgba(39, 154, 241, 0.92) 0%, rgba(0, 104, 190, 0.96) 100%);
   box-shadow:
-    0 14px 34px rgba(167, 139, 113, 0.28),
-    inset 0 1px 1px rgba(250, 246, 239, 0.36);
+    0 14px 34px rgba(0, 104, 190, 0.34),
+    inset 0 1px 1px rgba(240, 249, 255, 0.44);
 }
 
 .crpf-cta-glass {
-  background: linear-gradient(135deg, rgba(250, 246, 239, 0.14) 0%, rgba(197, 165, 114, 0.2) 55%, rgba(36, 28, 24, 0.48) 100%);
-  color: #FAF6EF;
+  background: linear-gradient(135deg, rgba(157, 216, 255, 0.24) 0%, rgba(39, 154, 241, 0.26) 55%, rgba(7, 59, 112, 0.58) 100%);
+  color: #F0F9FF;
   backdrop-filter: blur(22px) saturate(165%);
   -webkit-backdrop-filter: blur(22px) saturate(165%);
   box-shadow:
-    0 10px 30px rgba(25, 19, 16, 0.4),
-    inset 0 1px 1px rgba(250, 246, 239, 0.34),
-    inset 0 -1px 1px rgba(222, 205, 185, 0.22);
+    0 10px 30px rgba(7, 59, 112, 0.42),
+    inset 0 1px 1px rgba(240, 249, 255, 0.4),
+    inset 0 -1px 1px rgba(157, 216, 255, 0.28);
 }
 
 .crpf-cta-glass:hover {
-  background: linear-gradient(135deg, rgba(250, 246, 239, 0.22) 0%, rgba(197, 165, 114, 0.32) 55%, rgba(96, 69, 54, 0.56) 100%);
+  background: linear-gradient(135deg, rgba(157, 216, 255, 0.34) 0%, rgba(39, 154, 241, 0.36) 55%, rgba(0, 104, 190, 0.64) 100%);
   box-shadow:
-    0 14px 36px rgba(197, 165, 114, 0.28),
-    inset 0 1px 1px rgba(250, 246, 239, 0.48);
+    0 14px 36px rgba(39, 154, 241, 0.34),
+    inset 0 1px 1px rgba(240, 249, 255, 0.52);
 }
 
 .crpf-cta-outline {
-  background: rgba(250, 246, 239, 0.78);
-  color: #241C18;
-  backdrop-filter: blur(18px) saturate(150%);
-  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  background: rgba(240, 249, 255, 0.86);
+  color: #073B70;
+  backdrop-filter: blur(18px) saturate(155%);
+  -webkit-backdrop-filter: blur(18px) saturate(155%);
   box-shadow:
-    0 6px 20px rgba(36, 28, 24, 0.08),
-    inset 0 1px 1px rgba(255, 255, 255, 0.92);
+    0 6px 20px rgba(7, 59, 112, 0.1),
+    inset 0 1px 1px rgba(255, 255, 255, 0.94);
 }
 
 .crpf-cta-outline:hover {
-  background: rgba(255, 255, 255, 0.95);
+  background: rgba(255, 255, 255, 0.97);
   box-shadow:
-    0 12px 28px rgba(167, 139, 113, 0.22),
+    0 12px 28px rgba(0, 104, 190, 0.24),
     inset 0 1px 1px rgba(255, 255, 255, 1);
 }
 
@@ -592,7 +599,7 @@
   width: 90px;
   height: 90px;
   border-radius: 9999px;
-  background: radial-gradient(circle, rgba(250, 246, 239, 0.55) 0%, transparent 72%);
+  background: radial-gradient(circle, rgba(240, 249, 255, 0.6) 0%, transparent 72%);
   pointer-events: none;
   z-index: 2;
   animation: crpf-ripple-out 0.65s ease-out forwards;
@@ -616,9 +623,9 @@
   background: linear-gradient(
     125deg,
     transparent 24%,
-    rgba(222, 205, 185, 0.16) 45%,
-    rgba(250, 246, 239, 0.14) 52%,
-    rgba(197, 165, 114, 0.12) 60%,
+    rgba(157, 216, 255, 0.2) 45%,
+    rgba(240, 249, 255, 0.18) 52%,
+    rgba(39, 154, 241, 0.15) 60%,
     transparent 76%
   );
   background-size: 220% 220%;
@@ -642,10 +649,10 @@
   padding: 1.35px;
   background: conic-gradient(
     from var(--crpf-angle),
-    rgba(197, 165, 114, 0.88) 0deg,
-    rgba(222, 205, 185, 0.86) 115deg,
+    rgba(39, 154, 241, 0.92) 0deg,
+    rgba(157, 216, 255, 0.9) 115deg,
     transparent 220deg,
-    rgba(197, 165, 114, 0.88) 360deg
+    rgba(0, 104, 190, 0.9) 360deg
   );
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
@@ -670,8 +677,8 @@
   transition: opacity 0.3s ease;
   background: radial-gradient(
     360px circle at var(--spot-x) var(--spot-y),
-    rgba(197, 165, 114, 0.18),
-    rgba(222, 205, 185, 0.13) 45%,
+    rgba(39, 154, 241, 0.2),
+    rgba(157, 216, 255, 0.16) 45%,
     transparent 76%
   );
   z-index: 1;
@@ -715,7 +722,7 @@
   bottom: -2px;
   width: 100%;
   height: 1.5px;
-  background: linear-gradient(90deg, #604536, #C5A572);
+  background: linear-gradient(90deg, #0068BE, #279AF1);
   transform: scaleX(0);
   transform-origin: left;
   transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
@@ -780,7 +787,7 @@
 }
 
 dialog.crpf-dialog::backdrop {
-  background: rgba(36, 28, 24, 0.84);
+  background: rgba(7, 59, 112, 0.86);
   backdrop-filter: blur(10px);
 }
 

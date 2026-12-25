@@ -17,15 +17,15 @@ export interface StackingCardItem {
 
 const TONE_MAP: Record<NonNullable<StackingCardItem['tone']>, string> = {
   ivory:
-    'border-[#DECDB9] bg-[#FAF6EF] text-[#241C18] shadow-[0_24px_60px_-24px_rgba(36,28,24,0.22)]',
+    'border-[#9DD8FF]/75 bg-[#F0F9FF] text-[#073B70] shadow-[0_24px_60px_-24px_rgba(7,59,112,0.18)]',
   champagne:
-    'border-[#C5A572]/60 bg-[#EFE4D6] text-[#241C18] shadow-[0_24px_60px_-24px_rgba(36,28,24,0.26)]',
+    'border-[#279AF1]/45 bg-[#E1F3FF] text-[#073B70] shadow-[0_24px_60px_-24px_rgba(0,104,190,0.22)]',
   bronze:
-    'border-[#A78B71]/60 bg-[#DECDB9] text-[#241C18] shadow-[0_24px_60px_-24px_rgba(36,28,24,0.3)]',
+    'border-[#0068BE]/45 bg-[#CFEBFD] text-[#073B70] shadow-[0_24px_60px_-24px_rgba(0,104,190,0.24)]',
   espresso:
-    'border-[#A78B71]/45 bg-[#3A2B22] text-[#FAF6EF] shadow-[0_28px_65px_-24px_rgba(12,8,6,0.55)]',
+    'border-[#279AF1]/50 bg-[#0068BE] text-[#F0F9FF] shadow-[0_28px_65px_-24px_rgba(7,59,112,0.52)]',
   mocha:
-    'border-[#C5A572]/45 bg-[#241C18] text-[#FAF6EF] shadow-[0_28px_65px_-24px_rgba(12,8,6,0.62)]',
+    'border-[#9DD8FF]/40 bg-[#073B70] text-[#F0F9FF] shadow-[0_28px_65px_-24px_rgba(4,36,71,0.62)]',
 };
 
 function StackCard({
@@ -77,15 +77,15 @@ function StackCard({
             <span
               className={`inline-flex h-8 min-w-[2.25rem] items-center justify-center rounded-full border px-2.5 font-display text-xs font-bold tracking-widest ${
                 isDark
-                  ? 'border-[#C5A572]/60 bg-[#C5A572]/15 text-[#DECDB9]'
-                  : 'border-[#A78B71]/45 bg-white/75 text-[#604536]'
+                  ? 'border-[#9DD8FF]/55 bg-[#279AF1]/25 text-[#F0F9FF]'
+                  : 'border-[#0068BE]/35 bg-white/85 text-[#0068BE]'
               }`}
             >
               {item.indexLabel}
             </span>
             <span
               className={`text-[11px] font-bold uppercase tracking-[0.2em] ${
-                isDark ? 'text-[#C5A572]' : 'text-[#604536]'
+                isDark ? 'text-[#9DD8FF]' : 'text-[#0068BE]'
               }`}
             >
               {item.eyebrow}
@@ -95,8 +95,8 @@ function StackCard({
             <span
               className={`rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-wider ${
                 isDark
-                  ? 'border border-[#DECDB9]/25 bg-[#241C18]/70 text-[#DECDB9]'
-                  : 'border border-[#604536]/20 bg-white/80 text-[#604536]'
+                  ? 'border border-[#9DD8FF]/35 bg-[#073B70]/75 text-[#F0F9FF]'
+                  : 'border border-[#0068BE]/25 bg-white/85 text-[#073B70]'
               }`}
             >
               {item.highlight}
@@ -109,7 +109,7 @@ function StackCard({
         </h3>
         <p
           className={`mt-3 text-sm leading-relaxed sm:text-base ${
-            isDark ? 'text-[#DECDB9]/90' : 'text-[#5A473C]'
+            isDark ? 'text-[#CFEBFD]' : 'text-[#16426B]'
           }`}
         >
           {item.description}
@@ -120,7 +120,7 @@ function StackCard({
             <Link
               to={item.to}
               className={`crpf-link-underline inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider ${
-                isDark ? 'text-[#C5A572] hover:text-[#FAF6EF]' : 'text-[#604536] hover:text-[#241C18]'
+                isDark ? 'text-[#9DD8FF] hover:text-[#F0F9FF]' : 'text-[#0068BE] hover:text-[#073B70]'
               }`}
             >
               <span>{item.linkLabel || 'Explore Pathway'}</span>

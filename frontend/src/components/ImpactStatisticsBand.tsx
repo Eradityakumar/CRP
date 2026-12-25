@@ -56,9 +56,9 @@ export function ImpactStatisticsBand({ stats, portfolioCounts }: ImpactStatistic
           >
             <defs>
               <linearGradient id="impact-conduit" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="#A78B71" />
-                <stop offset="50%" stopColor="#DECDB9" />
-                <stop offset="100%" stopColor="#C5A572" />
+                <stop offset="0%" stopColor="#0068BE" />
+                <stop offset="50%" stopColor="#9DD8FF" />
+                <stop offset="100%" stopColor="#279AF1" />
               </linearGradient>
             </defs>
             <line
@@ -88,8 +88,8 @@ export function ImpactStatisticsBand({ stats, portfolioCounts }: ImpactStatistic
                   <span
                     className={`h-2.5 w-2.5 rounded-full ${
                       idx % 2 === 0
-                        ? 'bg-electric shadow-[0_0_12px_#C5A572]'
-                        : 'bg-platinum shadow-[0_0_12px_#DECDB9]'
+                        ? 'bg-electric shadow-[0_0_12px_#279AF1]'
+                        : 'bg-platinum shadow-[0_0_12px_#9DD8FF]'
                     }`}
                     aria-hidden="true"
                   />
@@ -98,7 +98,7 @@ export function ImpactStatisticsBand({ stats, portfolioCounts }: ImpactStatistic
                     <span>Verified</span>
                   </span>
                 </div>
-                <p className="mt-5 font-display text-4xl font-bold tracking-tight text-ice drop-shadow-[0_0_16px_rgba(197,165,114,0.32)] sm:text-5xl">
+                <p className="mt-5 font-display text-4xl font-bold tracking-tight text-ice drop-shadow-[0_0_16px_rgba(39,154,241,0.38)] sm:text-5xl">
                   <AnimatedCounter value={stat.value} />
                 </p>
                 <p className="mt-2 font-display text-xs font-bold uppercase tracking-[0.14em] text-electric-glow">
@@ -127,20 +127,20 @@ export function ImpactStatisticsBand({ stats, portfolioCounts }: ImpactStatistic
             <div className="h-44 w-full lg:col-span-7">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={portfolioCounts}>
-                  <XAxis dataKey="name" tick={{ fill: '#DECDB9', fontSize: 11 }} axisLine={false} tickLine={false} />
+                  <XAxis dataKey="name" tick={{ fill: '#9DD8FF', fontSize: 11 }} axisLine={false} tickLine={false} />
                   <Tooltip
-                    cursor={{ fill: 'rgba(197, 165, 114, 0.14)' }}
+                    cursor={{ fill: 'rgba(39, 154, 241, 0.16)' }}
                     contentStyle={{
-                      backgroundColor: '#241C18',
-                      border: '1px solid rgba(197, 165, 114, 0.5)',
+                      backgroundColor: '#073B70',
+                      border: '1px solid rgba(157, 216, 255, 0.48)',
                       borderRadius: '12px',
-                      color: '#FAF6EF',
+                      color: '#F0F9FF',
                       fontSize: '12px',
                     }}
                   />
                   <Bar dataKey="count" radius={[8, 8, 0, 0]}>
                     {portfolioCounts.map((_, idx) => (
-                      <Cell key={idx} fill={idx % 2 === 0 ? '#C5A572' : '#A78B71'} />
+                      <Cell key={idx} fill={idx % 2 === 0 ? '#279AF1' : '#9DD8FF'} />
                     ))}
                   </Bar>
                 </BarChart>

@@ -25,7 +25,7 @@ export function SpotlightCard({
 
   const surfaceClass =
     variant === 'glass-dark'
-      ? 'border border-platinum/20 bg-amethyst-card/75 backdrop-blur-xl shadow-editorial-lg'
+      ? 'border border-platinum/20 bg-sapphire-card/85 backdrop-blur-xl shadow-editorial-lg'
       : variant === 'glass-light'
         ? 'border border-ice-border bg-white/90 backdrop-blur-xl shadow-editorial'
         : variant === 'sage'

@@ -98,7 +98,7 @@ export function ResearchHorizontalTrack({ cards }: { cards: ResearchTrackCard[] 
               </span>
               <div className="h-1.5 w-40 overflow-hidden rounded-full bg-platinum/20">
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-[#DECDB9] via-[#FAF6EF] to-[#C5A572] transition-[width] duration-75"
+                  className="h-full rounded-full bg-gradient-to-r from-[#9DD8FF] via-[#F0F9FF] to-[#279AF1] transition-[width] duration-75"
                   style={{ width: `${Math.max(12, Math.round(progress * 100))}%` }}
                 />
               </div>

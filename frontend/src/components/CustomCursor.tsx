@@ -75,10 +75,10 @@ export function CustomCursor() {
 
   const showCursor = visible && !suppressed;
   const ringClass = viewLabel
-    ? 'h-14 w-14 border-[#DECDB9]/95 bg-[#241C18]/25 backdrop-blur-[2px]'
+    ? 'h-14 w-14 border-[#DCE7F2]/95 bg-[#073B70]/50 backdrop-blur-[2px]'
     : interactive
-      ? 'h-9 w-9 border-[#C5A572]/85 bg-[#DECDB9]/12 backdrop-blur-[1px]'
-      : 'h-6 w-6 border-[#A78B71]/55 bg-transparent';
+      ? 'h-9 w-9 border-[#279AF1]/90 bg-[#9DD8FF]/18 backdrop-blur-[1px]'
+      : 'h-6 w-6 border-[#9DD8FF]/70 bg-transparent';
 
   return (
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[9998] hidden lg:block">
@@ -98,21 +98,21 @@ export function CustomCursor() {
             width: viewLabel ? '280px' : '215px',
             height: viewLabel ? '280px' : '215px',
             background:
-              'radial-gradient(circle, rgba(197,165,114,0.13) 0%, rgba(222,205,185,0.04) 46%, transparent 72%)',
+              'radial-gradient(circle, rgba(39,154,241,0.16) 0%, rgba(157,216,255,0.06) 46%, transparent 72%)',
           }}
         />
         <div
           className={`flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border transition-all duration-200 ${ringClass}`}
         >
           {viewLabel && (
-            <span className="font-sans text-[9px] font-bold uppercase tracking-[0.2em] text-[#FAF6EF]">
+            <span className="font-sans text-[9px] font-bold uppercase tracking-[0.2em] text-[#F0F9FF]">
               {viewLabel}
             </span>
           )}
         </div>
       </div>
 
-      {/* Precision Champagne Core Dot */}
+      {/* Precision Azure & Silver Core Dot */}
       <div
         style={{
           transform: `translate3d(${dotPos.x}px, ${dotPos.y}px, 0)`,
@@ -121,7 +121,7 @@ export function CustomCursor() {
         }}
         className="absolute left-0 top-0"
       >
-        <div className="h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#C5A572] shadow-[0_0_8px_rgba(197,165,114,0.85)]" />
+        <div className="h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#279AF1] shadow-[0_0_8px_rgba(39,154,241,0.95)] ring-1 ring-[#DCE7F2]/80" />
       </div>
     </div>
   );

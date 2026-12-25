@@ -87,10 +87,10 @@ export function PublicLayout() {
       {navStep > 0 && !prefersReduced && (
         <motion.div
           key={`curtain-${navStep}`}
-          initial={{ scaleY: 1, opacity: 0.94 }}
+          initial={{ scaleY: 1, opacity: 0.85 }}
           animate={{ scaleY: 0, opacity: 0 }}
-          transition={{ duration: 0.56, ease: [0.22, 1, 0.36, 1] }}
-          className="pointer-events-none fixed inset-0 z-[85] origin-top bg-gradient-to-b from-[#241C18] via-[#604536] to-[#DECDB9]"
+          transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+          className="pointer-events-none fixed inset-0 z-[85] origin-top bg-gradient-to-b from-[#073B70] via-[#0068BE] to-[#279AF1]"
           aria-hidden="true"
         />
       )}

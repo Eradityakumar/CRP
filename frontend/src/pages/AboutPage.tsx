@@ -35,7 +35,7 @@ export function AboutPage() {
         }
         description={settings?.aboutIntro}
         rightSlot={
-          <div className="divide-y divide-platinum/15 overflow-hidden rounded-2xl border border-platinum/20 bg-amethyst-card/85 shadow-editorial-lg backdrop-blur-xl">
+          <div className="divide-y divide-platinum/15 overflow-hidden rounded-2xl border border-platinum/20 bg-sapphire-card/85 shadow-editorial-lg backdrop-blur-xl">
             {[
               { k: 'Legal Entity', v: 'Section 8 Not-for-Profit' },
               { k: 'Academic Parent', v: 'Cambridge Institute of Technology' },
@@ -94,7 +94,7 @@ export function AboutPage() {
               title="Four Pillars of Institutional Impact"
               subtitle="Designed to convert campus intellectual capital into commercial solutions, ventures, and skilled human capital."
             />
-            <KineticHeading as="h3" className="mt-6 font-display text-2xl font-semibold text-[#604536]">
+            <KineticHeading as="h3" className="mt-6 font-display text-2xl font-semibold text-[#0068BE]">
               Scroll through each mandate folio →
             </KineticHeading>
           </div>
@@ -116,7 +116,7 @@ export function AboutPage() {
       </section>
 
       {/* Governance & Organisational Structure */}
-      <section className="crpf-view-reveal bg-ivory py-16">
+      <section data-theme="ivory" className="crpf-view-reveal bg-ivory py-16 text-midnight">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <SectionHeader
             indexCode="03"
@@ -155,7 +155,7 @@ export function AboutPage() {
       </section>
 
       {/* Institutional Roadmap Timeline */}
-      <section className="relative overflow-hidden bg-forest py-16 text-ivory">
+      <section data-theme="dark" className="relative overflow-hidden bg-forest py-16 text-ivory">
         <div className="bg-blueprint-grid-dark crpf-blueprint-drift absolute inset-0 opacity-60" aria-hidden="true" />
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <SectionHeader
@@ -192,7 +192,7 @@ export function AboutPage() {
       </section>
 
       {/* Cambridge Institute of Technology Association */}
-      <section className="bg-sage/60 py-16">
+      <section data-theme="ivory" className="bg-sage py-16 text-midnight">
         <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
           <MotionReveal className="lg:col-span-7">
             <SectionHeader

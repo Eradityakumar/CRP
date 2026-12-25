@@ -12,8 +12,6 @@ import {
   GraduationCap,
   Handshake,
   MapPin,
-  Pause,
-  Play,
   Rocket,
   Sparkles,
   UserCheck,
@@ -119,7 +117,6 @@ export function HomePage() {
   const [activeTimelineIdx, setActiveTimelineIdx] = useState(0);
   const [peopleFilter, setPeopleFilter] = useState<'ALL' | 'LEADERSHIP' | 'IAB' | 'FACULTY'>('ALL');
   const [expandedPersonId, setExpandedPersonId] = useState<string | null>(null);
-  const [marqueePaused, setMarqueePaused] = useState(false);
 
   const heroRef = useRef<HTMLElement>(null);
   const aboutRef = useRef<HTMLElement>(null);
@@ -147,7 +144,7 @@ export function HomePage() {
   const aboutBgColor = useTransform(
     aboutProgress,
     [0, 0.14, 0.36, 0.72, 0.9, 1],
-    ['#241C18', '#DECDB9', '#FAF6EF', '#FAF6EF', '#DECDB9', '#241C18']
+    ['#073B70', '#9DD8FF', '#F0F9FF', '#F0F9FF', '#CFEBFD', '#073B70']
   );
 
   const { scrollYProgress: peopleProgress } = useScroll({
@@ -157,7 +154,7 @@ export function HomePage() {
   const peopleBgColor = useTransform(
     peopleProgress,
     [0, 0.12, 0.35, 0.75, 0.9, 1],
-    ['#241C18', '#DECDB9', '#FAF6EF', '#FAF6EF', '#DECDB9', '#241C18']
+    ['#073B70', '#CFEBFD', '#F0F9FF', '#F0F9FF', '#CFEBFD', '#073B70']
   );
 
   const { scrollYProgress: partnersProgress } = useScroll({
@@ -167,7 +164,7 @@ export function HomePage() {
   const partnersBgColor = useTransform(
     partnersProgress,
     [0, 0.12, 0.32, 0.76, 0.92, 1],
-    ['#241C18', '#DECDB9', '#FAF6EF', '#FAF6EF', '#EFE3D2', '#241C18']
+    ['#073B70', '#9DD8FF', '#F0F9FF', '#F0F9FF', '#E1F3FF', '#073B70']
   );
 
   const settings = data?.settings || layoutSettings;
@@ -358,7 +355,7 @@ export function HomePage() {
           aria-hidden="true"
         >
           <div className="crpf-grain-texture absolute inset-0" />
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(197,165,114,0.16),transparent_62%),radial-gradient(ellipse_at_bottom_left,rgba(167,139,113,0.13),transparent_58%)]" />
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(39,154,241,0.26),transparent_62%),radial-gradient(ellipse_at_bottom_left,rgba(0,104,190,0.24),transparent_58%)]" />
           <div className="bg-cyber-grid-dark crpf-blueprint-drift absolute inset-0 opacity-75" />
         </motion.div>
 
@@ -388,7 +385,7 @@ export function HomePage() {
           {/* Text & CTA Column (strictly separate from 3D sculpture on all viewports) */}
           <motion.div
             style={prefersReduced ? undefined : { opacity: heroTextOpacity, scale: heroTextScale, y: heroTextY }}
-            className="relative z-20 min-w-0 w-full rounded-3xl bg-[#241C18]/40 p-1 sm:p-0 lg:col-span-7 lg:bg-transparent"
+            className="relative z-20 min-w-0 w-full rounded-3xl bg-[#073B70]/45 p-1 sm:p-0 lg:col-span-7 lg:bg-transparent"
           >
             <motion.div
               {...heroEnter(0)}
@@ -543,7 +540,7 @@ export function HomePage() {
         <div className="pointer-events-none absolute inset-x-0 top-12 opacity-60" aria-hidden="true">
           <KineticBackdropText
             text="TRANSLATIONAL · RESEARCH · VENTURES · EXCELLENCE"
-            className="text-[76px] tracking-[0.14em] text-[#604536]/10 sm:text-[128px]"
+            className="text-[76px] tracking-[0.14em] text-[#0068BE]/10 sm:text-[128px]"
           />
         </div>
 
@@ -871,7 +868,7 @@ export function HomePage() {
                       isDarkTile
                         ? 'border-platinum/20 text-ice'
                         : isChampagneTile
-                          ? 'border-gold/40 bg-gradient-to-br from-[#F3EADF] to-[#DECDB9]/85 text-midnight'
+                          ? 'border-gold/40 bg-gradient-to-br from-[#E1F3FF] to-[#9DD8FF]/65 text-midnight'
                           : 'border-ice-border bg-white text-midnight'
                     }`}
                   >
@@ -979,7 +976,7 @@ export function HomePage() {
         <div className="pointer-events-none absolute inset-x-0 top-10 opacity-45" aria-hidden="true">
           <KineticBackdropText
             text="VENTURE · INCUBATION · PROTOTYPING · CAPITAL"
-            className="text-[72px] tracking-[0.14em] text-[#DECDB9]/10 sm:text-[120px]"
+            className="text-[72px] tracking-[0.14em] text-[#9DD8FF]/12 sm:text-[120px]"
           />
         </div>
         <div className="relative mx-auto grid max-w-7xl items-start gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
@@ -1088,7 +1085,7 @@ export function HomePage() {
         className="bg-ice py-24 text-midnight"
       >
         <ScrollDepthBand className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          {/* Partner Logo Marquee with WCAG 2.2.2 Pause/Play Control */}
+          {/* Partner Logo Marquee */}
           <div className="border-b border-ice-border pb-16">
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
               <div>
@@ -1101,23 +1098,6 @@ export function HomePage() {
               </div>
 
               <div className="flex items-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => setMarqueePaused((p) => !p)}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-ice-border bg-white px-3.5 py-1.5 text-xs font-semibold text-sapphire shadow-sm hover:border-electric"
-                >
-                  {marqueePaused ? (
-                    <>
-                      <Play className="h-3.5 w-3.5 text-electric" aria-hidden="true" />
-                      <span>Play Marquee</span>
-                    </>
-                  ) : (
-                    <>
-                      <Pause className="h-3.5 w-3.5 text-electric" aria-hidden="true" />
-                      <span>Pause Marquee</span>
-                    </>
-                  )}
-                </button>
                 <CtaButton to="/partnerships#collaborate-form" variant="electric" className="px-5 py-2.5 text-xs font-bold">
                   <span>Partner With CRPF</span>
                 </CtaButton>
@@ -1126,7 +1106,6 @@ export function HomePage() {
 
             <div className="mt-8 overflow-hidden rounded-2xl border border-ice-border bg-white py-6 shadow-editorial">
               <div
-                data-paused={marqueePaused}
                 className="crpf-marquee-track items-center gap-6 px-4"
               >
                 {[...(data?.partners || []), ...(data?.partners || [])].map((partner, idx) => (

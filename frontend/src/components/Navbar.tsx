@@ -113,7 +113,7 @@ export function Navbar({ settings }: { settings?: WebsiteSettings }) {
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
     `crpf-nav-item relative inline-flex items-center px-1.5 2xl:px-2.5 py-1.5 font-sans text-[11.5px] 2xl:text-[12px] font-medium whitespace-nowrap ${
-      isActive ? 'text-midnight font-bold' : 'text-sapphire hover:text-midnight'
+      isActive ? 'text-ice font-bold' : 'text-platinum hover:text-ice'
     }`;
 
   const isDropdownActive = (prefixes: string[]) =>
@@ -129,7 +129,7 @@ export function Navbar({ settings }: { settings?: WebsiteSettings }) {
         data-nav-theme={navTheme}
         className={`crpf-floating-nav pointer-events-auto mx-auto flex max-w-[1380px] items-center justify-between gap-3 rounded-2xl transition-all duration-300 ${
           compactNav
-            ? 'px-3.5 py-1.5 shadow-[0_14px_34px_-12px_rgba(36,28,24,0.28)] sm:px-5'
+            ? 'px-3.5 py-1.5 shadow-[0_14px_34px_-12px_rgba(7,59,112,0.42)] sm:px-5'
             : scrolled
               ? 'px-4 py-2 sm:px-5'
               : 'px-4 py-2.5 sm:px-6'
@@ -146,10 +146,10 @@ export function Navbar({ settings }: { settings?: WebsiteSettings }) {
             <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-gold" aria-hidden="true" />
           </div>
           <div className="min-w-0 flex-1 leading-tight sm:max-w-[240px] xl:flex-none xl:max-w-[195px] min-[1360px]:max-w-none">
-            <span className="block truncate font-display text-[15px] font-bold tracking-tight text-midnight sm:text-[16px]">
+            <span className="block truncate font-display text-[15px] font-bold tracking-tight text-ice sm:text-[16px]">
               {settings?.siteName || 'Cambrian Research Park Foundation'}
             </span>
-            <span className="hidden truncate font-sans text-[9px] font-bold uppercase tracking-[0.2em] text-sapphire sm:block">
+            <span className="hidden truncate font-sans text-[9px] font-bold uppercase tracking-[0.2em] text-electric-glow sm:block">
               CRPF · CIT Bangalore
             </span>
           </div>
@@ -204,14 +204,14 @@ export function Navbar({ settings }: { settings?: WebsiteSettings }) {
               }}
               className={`crpf-nav-item inline-flex items-center gap-1 px-2.5 py-1.5 font-sans text-[12px] font-medium whitespace-nowrap ${
                 isDropdownActive(['/verticals'])
-                  ? 'font-bold text-midnight'
-                  : 'text-sapphire hover:text-midnight'
+                  ? 'font-bold text-ice'
+                  : 'text-platinum hover:text-ice'
               }`}
             >
               <span>Verticals</span>
               <ChevronDown
                 className={`h-3.5 w-3.5 transition-transform duration-200 ${
-                  openDropdown === 'verticals' ? 'rotate-180 text-gold-dark' : ''
+                  openDropdown === 'verticals' ? 'rotate-180 text-electric-glow' : ''
                 }`}
                 aria-hidden="true"
               />
@@ -332,14 +332,14 @@ export function Navbar({ settings }: { settings?: WebsiteSettings }) {
               }}
               className={`crpf-nav-item inline-flex items-center gap-1 px-2.5 py-1.5 font-sans text-[12px] font-medium whitespace-nowrap ${
                 isDropdownActive(['/research', '/incubation'])
-                  ? 'font-bold text-midnight'
-                  : 'text-sapphire hover:text-midnight'
+                  ? 'font-bold text-ice'
+                  : 'text-platinum hover:text-ice'
               }`}
             >
               <span>Research</span>
               <ChevronDown
                 className={`h-3.5 w-3.5 transition-transform duration-200 ${
-                  openDropdown === 'research' ? 'rotate-180 text-gold-dark' : ''
+                  openDropdown === 'research' ? 'rotate-180 text-electric-glow' : ''
                 }`}
                 aria-hidden="true"
               />

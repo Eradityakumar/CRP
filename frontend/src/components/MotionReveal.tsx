@@ -46,30 +46,30 @@ export function MotionReveal({
 
     const fromVars: gsap.TweenVars =
       direction === 'left'
-        ? { opacity: small ? 0.45 : 0, x: -xDist, y: 0, scale: fromScale }
+        ? { opacity: small ? 0.65 : 0.45, x: -xDist, y: 0, scale: fromScale }
         : direction === 'right'
-          ? { opacity: small ? 0.45 : 0, x: xDist, y: 0, scale: fromScale }
+          ? { opacity: small ? 0.65 : 0.45, x: xDist, y: 0, scale: fromScale }
           : direction === 'down'
-            ? { opacity: small ? 0.45 : 0, x: 0, y: -yDist, scale: fromScale }
+            ? { opacity: small ? 0.65 : 0.45, x: 0, y: -yDist, scale: fromScale }
             : direction === 'scale'
-              ? { opacity: small ? 0.45 : 0, x: 0, y: small ? 18 : 32, scale: small ? 0.98 : 0.94 }
-              : { opacity: small ? 0.45 : 0, x: 0, y: yDist, scale: fromScale };
+              ? { opacity: small ? 0.65 : 0.45, x: 0, y: small ? 14 : 24, scale: small ? 0.985 : 0.96 }
+              : { opacity: small ? 0.65 : 0.45, x: 0, y: yDist, scale: fromScale };
 
     const ctx = gsap.context(() => {
       // Elements already visible above/near fold animate immediately via scrubbed timeline state
       const rect = el.getBoundingClientRect();
-      const initiallyVisible = rect.top < window.innerHeight * 0.88;
+      const initiallyVisible = rect.top < window.innerHeight * 1.1;
 
       if (initiallyVisible) {
         gsap.fromTo(
           el,
-          { ...fromVars, opacity: 0.55 },
+          { ...fromVars, opacity: 0.72 },
           {
             opacity: 1,
             x: 0,
             y: 0,
             scale: 1,
-            duration: small ? 0.38 : 0.55,
+            duration: small ? 0.34 : 0.45,
             delay,
             ease: 'power3.out',
             clearProps: 'transform,opacity',
@@ -81,9 +81,9 @@ export function MotionReveal({
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: el,
-          start: 'top 98%',
-          end: small ? 'top 78%' : 'top 74%',
-          scrub: small ? 0.25 : 0.35,
+          start: 'top 100%',
+          end: small ? 'top 82%' : 'top 80%',
+          scrub: small ? 0.2 : 0.3,
           invalidateOnRefresh: true,
         },
       });
@@ -153,28 +153,28 @@ export function ScrollDepthBand({
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: el,
-          start: 'top 98%',
+          start: 'top 100%',
           end: 'bottom top',
-          scrub: 0.45,
+          scrub: 0.35,
           invalidateOnRefresh: true,
         },
       });
 
-      // Settle to crisp opacity: 1 within first 12% of entry, hold fully visible across section,
+      // Settle to crisp opacity: 1 within first 10% of entry, hold fully visible across section,
       // and only subtly ease scale/lift in the final 8% after most content has left the screen.
       tl.fromTo(
         el,
-        { opacity: 0.45, y: 36, scale: 0.975, rotateX: 1.2, transformPerspective: 1200 },
+        { opacity: 0.84, y: 20, scale: 0.985, rotateX: 0.8, transformPerspective: 1200 },
         {
           opacity: 1,
           y: 0,
           scale: 1,
           rotateX: 0,
-          duration: 0.12,
+          duration: 0.1,
           ease: 'power2.out',
         }
       )
-        .to(el, { opacity: 1, y: 0, scale: 1, rotateX: 0, duration: 0.8 })
+        .to(el, { opacity: 1, y: 0, scale: 1, rotateX: 0, duration: 0.82 })
         .to(el, {
           opacity: 0.88,
           y: -18,
@@ -369,7 +369,7 @@ export function ImageReveal({
       <div
         ref={curtainRef}
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-10 origin-top bg-gradient-to-b from-[#241C18]/75 via-[#604536]/55 to-[#DECDB9]/45 opacity-0"
+        className="pointer-events-none absolute inset-0 z-10 origin-top bg-gradient-to-b from-[#073B70]/80 via-[#0068BE]/60 to-[#279AF1]/45 opacity-0"
       />
     </div>
   );

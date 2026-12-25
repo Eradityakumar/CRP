@@ -56,30 +56,30 @@ export function HeroScene3D() {
     const camera = new THREE.PerspectiveCamera(44, width / height, 0.1, 100);
     camera.position.set(0, 0, isMobileInit ? 11.2 : 12.2);
 
-    // Warm Architectural Lighting for Champagne-Metallic Sculptures
-    const ambientLight = new THREE.AmbientLight('#DECDB9', 1.35);
+    // Polished Silver Studio & Azure-Blue Reflections Lighting
+    const ambientLight = new THREE.AmbientLight('#9DD8FF', 1.45);
     scene.add(ambientLight);
 
-    const keyLight = new THREE.DirectionalLight('#FAF6EF', 2.8);
+    const keyLight = new THREE.DirectionalLight('#F0F9FF', 3.05);
     keyLight.position.set(8, 10, 9);
     scene.add(keyLight);
 
-    const rimLight = new THREE.PointLight('#C5A572', 3.6, 36);
+    const rimLight = new THREE.PointLight('#279AF1', 4.2, 38);
     rimLight.position.set(-6, -4, 6);
     scene.add(rimLight);
 
-    const warmBounce = new THREE.PointLight('#DECDB9', 2.1, 26);
-    warmBounce.position.set(4, -5, 7);
-    scene.add(warmBounce);
+    const sapphireBounce = new THREE.PointLight('#0068BE', 2.8, 28);
+    sapphireBounce.position.set(4, -5, 7);
+    scene.add(sapphireBounce);
 
-    // Champagne & Metallic Gold Dust Motes (reduced density on mobile for 60fps efficiency)
+    // Scientific Sky-Blue & Bright-Azure Particle Lattice (reduced density on mobile for 60fps efficiency)
     const particleCount = isMobileInit ? 64 : 165;
     const positions = new Float32Array(particleCount * 3);
     const baseY = new Float32Array(particleCount);
     const colors = new Float32Array(particleCount * 3);
-    const cChampagne = new THREE.Color('#DECDB9');
-    const cGold = new THREE.Color('#C5A572');
-    const cBronze = new THREE.Color('#A78B71');
+    const cPlatinum = new THREE.Color('#9DD8FF');
+    const cElectric = new THREE.Color('#279AF1');
+    const cRoyal = new THREE.Color('#0068BE');
 
     for (let i = 0; i < particleCount; i++) {
       positions[i * 3] = (Math.random() - 0.5) * 14;
@@ -90,8 +90,8 @@ export function HeroScene3D() {
       const roll = Math.random();
       const mix =
         roll < 0.45
-          ? cChampagne.clone().lerp(cGold, Math.random() * 0.5)
-          : cGold.clone().lerp(cBronze, Math.random() * 0.6);
+          ? cPlatinum.clone().lerp(cElectric, Math.random() * 0.5)
+          : cElectric.clone().lerp(cRoyal, Math.random() * 0.6);
       colors[i * 3] = mix.r;
       colors[i * 3 + 1] = mix.g;
       colors[i * 3 + 2] = mix.b;
@@ -105,12 +105,12 @@ export function HeroScene3D() {
       size: isMobileInit ? 0.065 : 0.075,
       vertexColors: true,
       transparent: true,
-      opacity: 0.72,
+      opacity: 0.76,
     });
     const particles = new THREE.Points(particleGeo, particleMat);
     scene.add(particles);
 
-    // Liquid-Metal Champagne Architectural Sculpture centered inside grid slot
+    // Polished Silver Sculpture with Azure-Blue Reflections
     const coreGroup = new THREE.Group();
 
     const tubularSegments = isMobileInit ? 76 : 132;
@@ -120,40 +120,40 @@ export function HeroScene3D() {
     const baseIcoPos = Float32Array.from(icoPosAttr.array as Float32Array);
 
     const icoMat = new THREE.MeshPhysicalMaterial({
-      color: '#DECDB9',
-      emissive: '#472E1B',
+      color: '#DCE7F2',
+      emissive: '#073B70',
       emissiveIntensity: 0.24,
-      metalness: 0.88,
-      roughness: 0.16,
+      metalness: 0.94,
+      roughness: 0.1,
       clearcoat: 1.0,
-      clearcoatRoughness: 0.1,
+      clearcoatRoughness: 0.08,
       reflectivity: 1.0,
-      envMapIntensity: 1.4,
-      iridescence: 0.32,
+      envMapIntensity: 1.48,
+      iridescence: 0.28,
       iridescenceIOR: 1.38,
       transparent: true,
-      opacity: 0.96,
+      opacity: 0.97,
     });
     const icoMesh = new THREE.Mesh(icoGeo, icoMat);
     coreGroup.add(icoMesh);
 
     const octGeo = new THREE.OctahedronGeometry(2.4, 1);
     const octMat = new THREE.MeshBasicMaterial({
-      color: '#C5A572',
+      color: '#279AF1',
       wireframe: true,
       transparent: true,
-      opacity: 0.2,
+      opacity: 0.24,
     });
     const octMesh = new THREE.Mesh(octGeo, octMat);
     coreGroup.add(octMesh);
 
     const ringGeo = new THREE.TorusGeometry(3.25, 0.032, 10, isMobileInit ? 56 : 96);
     const ringMat = new THREE.MeshStandardMaterial({
-      color: '#C5A572',
+      color: '#279AF1',
       metalness: 0.88,
-      roughness: 0.26,
+      roughness: 0.2,
       transparent: true,
-      opacity: 0.78,
+      opacity: 0.86,
     });
     const ringMesh = new THREE.Mesh(ringGeo, ringMat);
     ringMesh.rotation.x = Math.PI / 2.6;
@@ -161,11 +161,11 @@ export function HeroScene3D() {
 
     const ring2Geo = new THREE.TorusGeometry(3.85, 0.02, 10, isMobileInit ? 52 : 96);
     const ring2Mat = new THREE.MeshStandardMaterial({
-      color: '#A78B71',
-      metalness: 0.85,
-      roughness: 0.34,
+      color: '#9DD8FF',
+      metalness: 0.9,
+      roughness: 0.22,
       transparent: true,
-      opacity: 0.58,
+      opacity: 0.66,
     });
     const ring2Mesh = new THREE.Mesh(ring2Geo, ring2Mat);
     ring2Mesh.rotation.y = Math.PI / 3;
@@ -265,7 +265,7 @@ export function HeroScene3D() {
         keyLight.position.x += (6 + mouseX * 7 - keyLight.position.x) * 0.07;
         keyLight.position.y += (8 - mouseY * 6 - keyLight.position.y) * 0.07;
         rimLight.position.x += (-6 - mouseX * 5 - rimLight.position.x) * 0.06;
-        warmBounce.position.x += (4 + mouseX * 4 - warmBounce.position.x) * 0.05;
+        sapphireBounce.position.x += (4 + mouseX * 4 - sapphireBounce.position.x) * 0.05;
       }
       camera.lookAt(0, 0, 0);
 
@@ -347,15 +347,15 @@ export function HeroScene3D() {
         <svg viewBox="0 0 400 320" className="h-full max-h-[360px] w-full max-w-[420px] opacity-80">
           <defs>
             <radialGradient id="crpf-fallback-glow" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor="#C5A572" stopOpacity="0.4" />
-              <stop offset="55%" stopColor="#604536" stopOpacity="0.22" />
-              <stop offset="100%" stopColor="#241C18" stopOpacity="0" />
+              <stop offset="0%" stopColor="#279AF1" stopOpacity="0.45" />
+              <stop offset="55%" stopColor="#0068BE" stopOpacity="0.28" />
+              <stop offset="100%" stopColor="#073B70" stopOpacity="0" />
             </radialGradient>
           </defs>
           <rect width="400" height="320" fill="url(#crpf-fallback-glow)" />
-          <circle cx="200" cy="160" r="108" fill="none" stroke="#C5A572" strokeOpacity="0.55" strokeDasharray="6 6" />
-          <circle cx="200" cy="160" r="74" fill="none" stroke="#DECDB9" strokeOpacity="0.5" />
-          <polygon points="200,82 270,210 130,210" fill="none" stroke="#A78B71" strokeOpacity="0.48" />
+          <circle cx="200" cy="160" r="108" fill="none" stroke="#279AF1" strokeOpacity="0.6" strokeDasharray="6 6" />
+          <circle cx="200" cy="160" r="74" fill="none" stroke="#9DD8FF" strokeOpacity="0.55" />
+          <polygon points="200,82 270,210 130,210" fill="none" stroke="#0068BE" strokeOpacity="0.58" />
         </svg>
       </div>
     );

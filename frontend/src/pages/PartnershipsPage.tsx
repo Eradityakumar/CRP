@@ -151,7 +151,7 @@ export function PartnershipsPage() {
       </section>
 
       {/* Partnership Enquiry Form (12-Col Swiss Split) */}
-      <section id="collaborate-form" className="border-t border-sage-border bg-sage/55 py-16">
+      <section id="collaborate-form" data-theme="ivory" className="border-t border-sage-border bg-sage py-16 text-midnight">
         <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
           <div className="lg:col-span-4">
             <div className="crpf-swiss-grid overflow-hidden rounded-xl lg:sticky lg:top-24 shadow-editorial">

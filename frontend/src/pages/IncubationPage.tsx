@@ -165,7 +165,7 @@ export function IncubationPage() {
       </section>
 
       {/* Asymmetric Intake Rail + Form */}
-      <section id="apply" className="border-t border-sage-border bg-sage/55 py-16">
+      <section id="apply" data-theme="ivory" className="border-t border-sage-border bg-sage py-16 text-midnight">
         <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
           {/* Left Sticky Review Workflow Guide */}
           <div className="lg:col-span-4">
