@@ -4,9 +4,8 @@
     "backend": {
       "root": "backend",
       "framework": "express",
-      "entrypoint": "dist/server.js",
-      "installCommand": "npm ci",
-      "buildCommand": "npm run build"
+      "entrypoint": "src/server.ts",
+      "installCommand": "npm ci"
     },
     "frontend": {
       "root": "frontend",

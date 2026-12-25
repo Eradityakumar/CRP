@@ -4,7 +4,6 @@
   "private": true,
   "description": "Backend REST API and CMS for Cambrian Research Park Foundation",
   "type": "module",
-  "main": "dist/server.js",
   "scripts": {
     "dev": "tsx watch src/server.ts",
     "postinstall": "prisma generate",
